@@ -157,6 +157,13 @@ function clampToBorder(v,pad=1){if(inBorder(v.x,v.z))return false;let bx=0,bz=0,
   const L=Math.sqrt(bd)||1;v.x=bx+(bx-v.x)/L*pad;v.z=bz+(bz-v.z)/L*pad;return true}
 const mkTex=bm=>{const t=new THREE.Texture(bm);t.flipY=false;t.needsUpdate=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;return t};
 const texA=mkTex(imA),texB=mkTex(imB);
+// lawns versus paving between the streets: a smooth noise field, read by the ground shader and by the 3D grass
+const hs2=(i,j)=>{let h=(i*374761393+j*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const vn2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);let fx=x-i,fz=z-j;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);const a=hs2(i,j),b=hs2(i+1,j),c=hs2(i,j+1),d=hs2(i+1,j+1);return(a+(b-a)*fx)*(1-fz)+(c+(d-c)*fx)*fz};
+const LAWN=new Uint8Array(MW*MH);
+for(let iz=0;iz<MH;iz++)for(let ix=0;ix<MW;ix++){const x=TX0+ix+0.5,z=TZ0+iz+0.5,n=vn2(x*0.45,z*0.45)*0.7+vn2(x*0.11+50,z*0.11)*0.3;LAWN[iz*MW+ix]=255*(1-smooth(0.42,0.6,n))}
+const LAWNTEX=new THREE.DataTexture(LAWN,MW,MH,THREE.RedFormat,THREE.UnsignedByteType);LAWNTEX.magFilter=LAWNTEX.minFilter=THREE.LinearFilter;LAWNTEX.needsUpdate=true;
+
 
 // =============== renderer / scene ===============
 const canvas=$('#c');
@@ -192,10 +199,10 @@ let terrain;
   const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,HG[i]);g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({roughness:0.95});
   m.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{mA:{value:texA},mB:{value:texB},mExt:{value:new THREE.Vector4(TX0,TZ0,MW,MH)},uNight:U.night});
+    Object.assign(sh.uniforms,{mL:{value:LAWNTEX},mA:{value:texA},mB:{value:texB},mExt:{value:new THREE.Vector4(TX0,TZ0,MW,MH)},uNight:U.night});
     worldVarying(sh);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D mA,mB;uniform vec4 mExt;uniform float uNight;varying vec3 vWP;float lkF,urbO,inb;
+uniform sampler2D mA,mB,mL;uniform vec4 mExt;uniform float uNight;varying vec3 vWP;float lkF,urbO,inb;
 ${GLSL_HASH}`).replace('#include <color_fragment>',`#include <color_fragment>
 vec2 muv=(vWP.xz-mExt.xy)/mExt.zw;vec4 ma4=texture2D(mA,muv);vec3 ma=ma4.rgb,mb=texture2D(mB,muv).rgb;inb=smoothstep(0.5,0.9,ma4.a);
 if(ma.r<0.5)discard;
@@ -203,8 +210,8 @@ float n1=hs(floor(vWP.xz*1.7)),n2=vn(vWP.xz*0.09),n3=vn(vWP.xz*0.6);
 float gb=vn(vWP.xz*9.0)*0.55+hs(floor(vWP.xz*30.0))*0.45;
 vec3 lawn=mix(vec3(0.075,0.13,0.035),vec3(0.14,0.2,0.065),gb)*(0.85+0.3*n2);
 vec3 pave=mix(vec3(0.17,0.165,0.155),vec3(0.22,0.21,0.195),n1);
-vec3 urb=mix(lawn,pave,smoothstep(0.42,0.62,vn(vWP.xz*0.45)));urb=mix(urb,vec3(0.13,0.11,0.08),smoothstep(0.7,0.9,n3)*0.5);
-vec3 grass=mix(vec3(0.06,0.125,0.03),vec3(0.13,0.2,0.06),gb*0.6+n2*0.4);
+float dry=smoothstep(0.6,0.85,vn(vWP.xz*0.07));lawn=mix(lawn,vec3(0.24,0.22,0.1)*(0.85+0.3*gb),dry*0.35);vec3 urb=mix(pave,lawn,texture2D(mL,muv).r);urb=mix(urb,vec3(0.13,0.11,0.08),smoothstep(0.7,0.9,n3)*0.5);
+vec3 grass=mix(vec3(0.06,0.125,0.03),vec3(0.13,0.2,0.06),gb*0.6+n2*0.4);grass=mix(grass,vec3(0.3,0.26,0.12)*(0.85+0.3*gb),smoothstep(0.62,0.88,vn(vWP.xz*0.06))*0.5);grass*=0.88+0.24*vn(vWP.xz*2.3);
 vec3 wood=mix(vec3(0.025,0.05,0.02),vec3(0.04,0.07,0.03),n3);
 vec3 scrub=mix(vec3(0.15,0.14,0.065),vec3(0.08,0.1,0.04),n2);
 vec3 sand=vec3(0.62,0.53,0.37)*(0.93+0.07*n1);
@@ -565,7 +572,7 @@ msg('Raising buildings');prog(0.4);await tick();
 const bdv=new DataView(bb),NB=bdv.getUint32(0,true),NV=bdv.getUint32(4,true);
 let bo=8;const BCo=new Int16Array(bb,bo,NV*2);bo+=NV*4;const BHt=new Uint16Array(bb,bo,NB);bo+=NB*2;const BMh=new Uint16Array(bb,bo,NB);bo+=NB*2;const BCn=new Uint8Array(bb,bo,NB);bo+=NB;const BKd=new Uint8Array(bb,bo,NB);
 const BSt=new Uint32Array(NB+1);for(let b=0;b<NB;b++)BSt[b+1]=BSt[b]+BCn[b];
-const BTop=new Float32Array(NB),BBot=new Float32Array(NB),BGl=new Uint8Array(NB),BSd=new Uint8Array(NB),BGm=new Float32Array(NB);
+const BCol=new Uint8Array(NB*3),BTop=new Float32Array(NB),BBot=new Float32Array(NB),BGl=new Uint8Array(NB),BSd=new Uint8Array(NB),BGm=new Float32Array(NB);
 const pal=a=>a.map(h=>new THREE.Color(h));
 const RESC=pal(['#f1ede4','#e8e0cc','#efd6c5','#d6e2d8','#e6dfba','#d0d9e3','#ece6dd','#c8c1b4','#f2e0b0','#dacfe0','#bcd1c4','#f4f1ea','#e7c9b4','#c9d7e8','#ffffff','#e9e4d8']);
 const COMC=pal(['#c8c3b8','#b0b5ba','#d6cfc0','#9aa4ab','#e2ddd2','#8b9297','#cbbfa3','#a99a86','#b8a48c','#d9d4c9']);
@@ -638,6 +645,39 @@ function triangulate(xs,zs){
   return THREE.ShapeUtils.triangulateShape(v,[]).flat();
 }
 const onSpan=(x,z)=>{for(const c of[CH.w,CH.e,CH.gg]){if(!c)continue;const dx=x-c.a[0],dz=z-c.a[1],t=(dx*c.ux+dz*c.uz)/c.L;if(t>0.03&&t<0.97&&Math.abs(dx*c.uz-dz*c.ux)<(c===CH.e?16:7))return true}return false};
+
+// simplified copies of each tile's buildings: corners that barely bend the outline are dropped, small low buildings vanish far away
+function simpPoly(xs,zs,tol){xs=xs.slice();zs=zs.slice();
+  while(xs.length>4){let bi=-1,bd=tol;for(let k=0;k<xs.length;k++){const a=(k+xs.length-1)%xs.length,c=(k+1)%xs.length,ex=xs[c]-xs[a],ez=zs[c]-zs[a],L=Math.hypot(ex,ez)||1e-6,d=Math.abs((xs[k]-xs[a])*ez-(zs[k]-zs[a])*ex)/L;if(d<bd){bd=d;bi=k}}
+    if(bi<0)break;xs.splice(bi,1);zs.splice(bi,1)}return[xs,zs]}
+const bldMatLo=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.85,metalness:0});
+bldMatLo.onBeforeCompile=sh=>{sh.uniforms.uNight=U.night;
+  worldVarying(sh,'attribute vec2 bi;attribute float rel;attribute vec2 tg;varying float vSeed;varying float vKind;varying float vRel;flat varying vec2 vTg;','vSeed=bi.x/255.0;vKind=bi.y;vRel=rel;vTg=tg;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWP;varying float vSeed;varying float vKind;varying float vRel;flat varying vec2 vTg;uniform float uNight;float lowGlow;`).replace('#include <color_fragment>',`#include <color_fragment>
+float wall=step(0.5,length(vTg)),roof=1.0-wall,glsF=step(7.5,vKind),fhv=mix(0.3,0.36,fract(vSeed*7.13))+glsF*0.03;
+float wv=vRel/fhv,aa=clamp(1.0-1.3*fwidth(wv),0.0,1.0),fw=fract(wv);
+float band=mix(0.55,step(0.3,fw)*step(fw,0.85),aa)*step(0.04,vRel)*wall;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.04,0.05,0.07)+diffuseColor.rgb*0.15,band*mix(0.45,0.6,glsF));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.1+0.3*fract(vSeed*13.0)),roof*0.85);
+diffuseColor.rgb*=1.0-0.25*(1.0-smoothstep(0.0,0.25,vRel))*wall;
+lowGlow=band*mix(0.1,0.5,fract(vSeed*11.0));`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.0,0.75,0.45)*lowGlow*1.3*uNight;')};
+function bldLod(t,tol,minH,minA,cast){
+  const P=[],TG=[],C=[],BI=[],RL=[],I=[];let v=0;
+  for(const b of t.blds){let[xs,zs]=bldPoly(b);let A=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(let k=0;k<xs.length;k++){const q=(k+1)%xs.length;A+=xs[k]*zs[q]-xs[q]*zs[k];x0=Math.min(x0,xs[k]);x1=Math.max(x1,xs[k]);z0=Math.min(z0,zs[k]);z1=Math.max(z1,zs[k])}
+    if(A>0){xs.reverse();zs.reverse()}
+    const h=BTop[b]-BGm[b];if(h<minH&&(x1-x0)*(z1-z0)<minA)continue;
+    [xs,zs]=simpPoly(xs,zs,tol);const n=xs.length;if(n<3)continue;
+    const bot=BBot[b],top=BTop[b],gm=BGm[b],v0=v;
+    for(let k=0;k<n;k++){const q=(k+1)%n,ex=xs[q]-xs[k],ez=zs[q]-zs[k],el=Math.hypot(ex,ez)||1;
+      for(const y of[bot,top]){P.push(xs[k],y,zs[k]);TG.push(Math.round(ex/el*127),Math.round(ez/el*127));C.push(BCol[b*3],BCol[b*3+1],BCol[b*3+2]);BI.push(BSd[b],BKd[b]+BGl[b]*8);RL.push(y-gm);v++}}
+    for(let k=0;k<n;k++){const q=(k+1)%n,a=v0+2*k,bb=v0+2*q;I.push(bb,bb+1,a,bb+1,a+1,a)}
+    const tr=triangulate(xs,zs);for(let k=0;k<tr.length;k+=3){let a=tr[k],bq=tr[k+1],c=tr[k+2];const cy=(zs[bq]-zs[a])*(xs[c]-xs[a])-(xs[bq]-xs[a])*(zs[c]-zs[a]);if(cy<0){const tt=bq;bq=c;c=tt}I.push(v0+2*a+1,v0+2*bq+1,v0+2*c+1)}}
+  if(!v)return null;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(C),3,true));
+  g.setAttribute('bi',new THREE.BufferAttribute(new Uint8Array(BI),2));g.setAttribute('rel',new THREE.Float32BufferAttribute(RL,1));g.setAttribute('tg',new THREE.BufferAttribute(new Int8Array(TG),2,true));
+  g.setIndex(I);g.computeBoundingSphere();const m=new THREE.Mesh(g,bldMatLo);m.castShadow=cast;m.receiveShadow=true;m.visible=false;noRay(m);scene.add(m);return m}
 async function buildBuildings(){
   for(let b=0;b<NB;b++){const s=BSt[b],n=BCn[b];let cx=0,cz=0;for(let k=0;k<n;k++){cx+=BCo[2*(s+k)];cz+=BCo[2*(s+k)+1]}cx/=n*16;cz/=n*16;if(onSpan(cx,cz))continue;tileOf(cx,cz).blds.push(b)}
   let done=0;const col=new THREE.Color();
@@ -658,7 +698,7 @@ async function buildBuildings(){
       BTop[b]=top;BBot[b]=bot;
       let kind=BKd[b];const seed=(R()*255)|0;BSd[b]=seed;BGm[b]=gmin;const glass=(h>4.5&&kind!==1&&kind!==4&&R()<0.7)?1:0;BGl[b]=glass;
       col.copy(glass?pick(GLSC):(KPAL[kind]||COMC)[(R()*(KPAL[kind]||COMC).length)|0]).multiplyScalar(0.93+R()*0.12);
-      const r8=col.r*255,g8=col.g*255,b8=col.b*255;
+      const r8=col.r*255,g8=col.g*255,b8=col.b*255;BCol[b*3]=r8;BCol[b*3+1]=g8;BCol[b*3+2]=b8;
       triStart.push(I.length/3);
       for(let k=0;k<n;k++){
         const q=(k+1)%n,ex=xs[q]-xs[k],ez=zs[q]-zs[k],el=Math.hypot(ex,ez)||1;TG[v*2]=Math.round(ex/el*127);TG[v*2+1]=Math.round(ez/el*127);
@@ -680,6 +720,7 @@ async function buildBuildings(){
     g.setIndex(I);g.computeBoundingSphere();
     const m=new THREE.Mesh(g,bldMat);m.castShadow=true;m.receiveShadow=true;m.userData={kind:'bld',blds:t.blds,tri:triStart};
     scene.add(m);t.meshes.push(m);t.bldMesh=m;
+    t.bldL1=bldLod(t,0.12,0,1,true);t.bldL2=bldLod(t,0.35,0.5,2,false);
     done+=t.blds.length;if(done%8000<t.blds.length){prog(0.4+0.3*done/NB);await tick()}
   }
 }
@@ -804,6 +845,8 @@ function bushes(t,R,add,addC){const B=[];
     const s=0.6+R()*(park?1.6:0.9);B.push({x,y:hAt(x,z)-0.01,z,ry:R()*6.3,sx:s,sy:s*(0.7+R()*0.6),sz:s*(0.8+R()*0.4),c:new THREE.Color().setHSL(0.22+R()*0.08,0.45+R()*0.2,0.16+R()*0.1)});if(s>1.2)addC(x,z,0.05*s)}
   if(B.length){const m=inst(B,BUSHG,bushMat,true);add(m)}}
 const PTY=['sedan','sedan','suv','suv','hatch','pickup','van'],PGEO={};
+// real body width of each vehicle type, measured from its model (sz in VT is only a scale)
+const VWID={};const vWid=ty=>{if(VWID[ty]===undefined){let w=0.2*((VT[ty]&&VT[ty].sz[0])||1);if(DETAIL[ty]){const g=DETAIL[ty]();g.computeBoundingBox();w=g.boundingBox.max.x-g.boundingBox.min.x;g.dispose()}VWID[ty]=w}return VWID[ty]};
 const parkGeo=ty=>PGEO[ty]||(PGEO[ty]=splitGlass(DETAIL[ty]()));
 function buildNear(t){
   const addC=t.collDone?()=>0:addColl;
@@ -816,7 +859,7 @@ function buildNear(t){
     for(let k=0;k<n-1;k++){
       const o=k*6,o2=o+6,dx=S[o2]-S[o],dz=S[o2+2]-S[o+2],l=Math.hypot(dx,dz);if(l<1e-4)continue;const tx=dx/l,tz=dz/l,rx=-tz,rz=tx;
       for(let u=acc;u<l;u+=0.55){const f=u/l,x=S[o]+dx*f,z=S[o+2]+dz*f,jA=lerp(S[o+4],S[o2+4],f),jC=lerp(S[o+5],S[o2+5],f);
-        if(park&&jA>0.45&&jC>0.55)for(const sd of[-1,1])if(R()<0.5){const px=x+rx*(hw-0.12)*sd,pz=z+rz*(hw-0.12)*sd;{const ry=Math.atan2(tx,tz)+(R()<0.5?0:Math.PI);PC.push({x:px,y:hAt(px,pz)+ROADY,z:pz,ry,c:CARC[(R()*CARC.length)|0],ty:PTY[(R()*PTY.length)|0]});addC(px+tx*0.12,pz+tz*0.12,0.09);addC(px-tx*0.12,pz-tz*0.12,0.09)}}}
+        if(park&&jA>0.45&&jC>0.55)for(const sd of[-1,1])if(R()<0.5){const px=x+rx*(hw-0.12)*sd,pz=z+rz*(hw-0.12)*sd;{const ry=Math.atan2(tx,tz)+(R()<0.5?0:Math.PI);const o={x:px,y:hAt(px,pz)+ROADY,z:pz,cx:x,cz:z,ry,c:CARC[(R()*CARC.length)|0],ty:PTY[(R()*PTY.length)|0],coll:[[px+tx*0.12,pz+tz*0.12,0.09],[px-tx*0.12,pz-tz*0.12,0.09]]};if(!TAKEN.has(pkey(o))){PC.push(o);addC(...o.coll[0]);addC(...o.coll[1])}}}}
       acc=(acc-l)%0.55;if(acc<0)acc+=0.55;
       if(sidew)for(let u=pacc;u<l;u+=0.5){const f=u/l,x=S[o]+dx*f,z=S[o+2]+dz*f,jA=lerp(S[o+4],S[o2+4],f),r=R();
         for(const sd of[-1,1]){const rr=R(),ry=Math.atan2(rx*sd,rz*sd),at=(off)=>{const px=x+rx*(hw+off)*sd,pz=z+rz*(hw+off)*sd;return[px,hAt(px,pz)+WALKY,pz]};
@@ -833,7 +876,8 @@ function buildNear(t){
     }
   }
   const g=new THREE.Group();
-  if(PC.length)for(const ty of new Set(PC.map(o=>o.ty))){const it=PC.filter(o=>o.ty===ty),[bg,gg]=parkGeo(ty);g.add(inst(it,bg,detMat,true));const gm=inst(it.map(o=>({...o,c:null})),gg,glassMat,false);gm.renderOrder=2;g.add(gm)}
+  if(PC.length)for(const ty of new Set(PC.map(o=>o.ty))){const it=PC.filter(o=>o.ty===ty),[bg,gg]=parkGeo(ty),bm=inst(it,bg,detMat,true);g.add(bm);const gm=inst(it.map(o=>({...o,c:null})),gg,glassMat,false);gm.renderOrder=2;g.add(gm);it.forEach((o,k)=>{o.bm=bm;o.gm=gm;o.k=k})}
+  t.parked=PC;
   if(LM.length){const m=inst(LM.map(o=>({...o,ry:o.ry+Math.PI})),lampGeo,plainMat,false);g.add(m);
     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(LP,3));g.add(noRay(new THREE.Points(pg,lampPtsMat)))}
   if(t.trees.length){t.treeNear=inst(t.trees,treeNearGeo,treeMat,true);g.add(t.treeNear);if(!t.collDone)for(const o of t.trees)addC(o.x,o.z,0.06*o.sx)}
@@ -1167,7 +1211,7 @@ function updateFleet(F,dt0){
     // drift to the curb while yielding, back to the lane afterwards
     {const want=c.yT>simT?1:0;c.pull=(c.pull||0)+clamp(want-(c.pull||0),-dt*0.6,dt*0.9);
      if(c.pull>0.001){const lanes=RLN[e.w]||1,lw=e.cl<=1||e.cl===9?0.36:0.33,off=e.ow?(c.lane-(lanes-1)/2)*lw:(c.lane+0.5)*lw,pd=Math.max(0,hwOf(e.w)-0.12-off)*smooth(0,1,c.pull),hl=Math.hypot(fx,fz)||1;x+=-fz/hl*pd;z+=fx/hl*pd}}
-    {const hl=Math.hypot(fx,fz)||1;c.hx=fx/hl;c.hz=fz/hl;if(WK&&(x-CX)**2+(z-CZ)**2<16)WALKCARS.push([x,z,c.hx,c.hz,c.len/2,c.sz[0]/2])}
+    {const hl=Math.hypot(fx,fz)||1;c.hx=fx/hl;c.hz=fz/hl;if(WK&&(x-CX)**2+(z-CZ)**2<16)WALKCARS.push([x,z,c.hx,c.hz,c.len/2,vWid(c.ty)/2])}
     if(c.crash){const hl0=Math.hypot(fx,fz)||1;x+=-fz/hl0*(c.cro||0);z+=fx/hl0*(c.cro||0);const a=c.jit,ca=Math.cos(a),sa=Math.sin(a),nx_=fx*ca-fz*sa,nz_=fx*sa+fz*ca;fx=nx_;fz=nz_}
     const hl=Math.hypot(fx,fz)||1,ax=fz/hl,az=-fx/hl,yx=fy*az,yy=fz*ax-fx*az,yz=-fy*ax;const b=i*16;
     const d2=(x-CX)**2+(y-CY)**2+(z-CZ)**2;
@@ -1947,6 +1991,7 @@ function tourNext(){tourI=(tourI+1)%LM.length;selectLM(LM[tourI],true)}
 // =============== the player: third person, on foot, swimming or driving ===============
 let walking=true,walkYaw=0,walkPitch=0;const EYE=0.17;
 let camYaw=0.6,camPitch=0.26,camDist=0.6;
+function hitPed(x,z){for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.role==='diver'||p.state==='down')continue;const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz<0.0016)return true}return false}
 const PL={x:0,y:0,z:0,vy:0,gnd:true,yaw:0,ph:0,spd:0,swim:false,punchT:0,punchHit:false,car:null};
 const SWIMY=-0.1;   // feet height while swimming at the surface (water is at y=0)
 function enterWalk(){}
@@ -1970,7 +2015,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(!keys[e.c
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 canvas.addEventListener('wheel',e=>{e.preventDefault();camDist=clamp(camDist*(e.deltaY>0?1.12:1/1.12),0.25,2.4)},{passive:false});
-const camT=new THREE.Vector3();
+const camT=new THREE.Vector3();let camCur=-1;
 // can the player (feet at y) stand at x,z?
 function blockedAt(x,z,y,rad,cur){
   if(!inBorder(x,z)||hitColl(x,z,rad)||hitPed(x,z))return true;
@@ -1986,12 +2031,14 @@ function keysMove(dt){
   PL.spd+=clamp(target-PL.spd,-dt*1.6,dt*(fast?1.2:0.8));
   const sp=PL.spd*dt,dx=Math.sin(PL.yaw)*sp,dz=Math.cos(PL.yaw)*sp;
   surfAt(PL.x,PL.z,PL.y+0.1);const curK=SURF_KIND;
-  const stuck=hitColl(PL.x,PL.z,0.03);
-  if(Math.abs(sp)>1e-6)for(const[ex,ez]of[[dx,dz],[dx,0],[0,dz]]){const x=PL.x+ex,z=PL.z+ez;
-    if(!inBorder(x,z)||(!stuck&&hitColl(x,z,0.03))||(hitCar(x,z,0.03)&&PL.y-surfAt(x,z,PL.y+0.1)<0.12)||hitPed(x,z))continue;
-    const b=bldAtXZ(x,z);if(b>=0&&PL.y<BTop[b]-0.02&&PL.y+0.17>BBot[b])continue;
-    const g=surfAt(x,z,PL.y+0.1);if(curK===2&&SURF_KIND!==2&&g<PL.y-0.25)continue;
-    PL.x=x;PL.z=z;break}
+  let nx=PL.x+dx,nz=PL.z+dz;
+  if(!inBorder(nx,nz)){nx=PL.x;nz=PL.z}
+  {const g2=surfAt(nx,nz,PL.y+0.1);if(curK===2&&SURF_KIND!==2&&g2<PL.y-0.25){nx=PL.x;nz=PL.z}}
+  for(let it=0;it<3;it++){pushOut(nx,nz,0.035,PL.y,0.17,_pq);let qx=_pq[0],qz=_pq[1];
+    if(PL.y-surfAt(nx,nz,PL.y+0.1)<0.12){pushOutCars(nx,nz,0.035,_pc);qx+=_pc[0];qz+=_pc[1]}
+    for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.role==='diver'||p.state==='down')continue;const ex=nx+qx-p.x,ez=nz+qz-p.z;if(Math.abs(ex)>0.04||Math.abs(ez)>0.04)continue;const d=Math.hypot(ex,ez);if(d<0.04&&d>1e-6){qx+=ex/d*(0.04-d);qz+=ez/d*(0.04-d)}}
+    if(Math.abs(qx)+Math.abs(qz)<1e-6)break;nx+=clamp(qx,-0.05,0.05);nz+=clamp(qz,-0.05,0.05)}
+  PL.x=nx;PL.z=nz;
   const g=surfAt(PL.x,PL.z,PL.y+0.1),wet=SURF_KIND===0&&landAt(PL.x,PL.z)<0.5&&g<SWIMY-0.03;
   if(PL.swim){
     if(keys.Space)PL.y+=0.14*dt;else if(keys.KeyC||keys.ControlLeft||keys.ControlRight)PL.y-=0.14*dt;else PL.y+=0.03*dt;
@@ -2020,14 +2067,15 @@ function placeCam(dt){
   const dist=PL.car?camDist*1.9:camDist,pitch=PL.car?0.2:camPitch;
   const bx=PL.car?PL.car.x:PL.x,by=PL.car?PL.car.y+0.1:PL.y+0.15,bz=PL.car?PL.car.z:PL.z;camT.set(bx,by,bz);
   const cp=Math.cos(pitch),Dx=Math.sin(camYaw)*cp,Dy=Math.sin(pitch),Dz=Math.cos(camYaw)*cp;
-  let dd=dist;for(let s=0.04;s<=dist;s+=0.02){const x=camT.x+Dx*s,y=camT.y+Dy*s,z=camT.z+Dz*s,b=bldAtXZ(x,z);if(b>=0&&y<BTop[b]+0.03&&y>BBot[b]-0.1){dd=Math.max(0.04,s-0.03);break}}
+  let dd=dist;for(let s=0.03;s<=dist;s+=0.01){const x=camT.x+Dx*s,y=camT.y+Dy*s,z=camT.z+Dz*s,b=bldAtXZ(x,z);if(b>=0&&y<BTop[b]+0.03&&y>BBot[b]-0.1){dd=Math.max(0.05,s-0.045);break}}
+  camCur=camCur<0?dd:dd<camCur?lerp(camCur,dd,Math.min(1,dt*30)):lerp(camCur,dd,Math.min(1,dt*2.5));dd=camCur;
   camera.position.set(camT.x+Dx*dd,camT.y+Dy*dd,camT.z+Dz*dd);
   const cx=camera.position.x,cz=camera.position.z,gh=(landAt(cx,cz)<0.5?floorAt(cx,cz):hAt(cx,cz))+0.03;if(camera.position.y<gh)camera.position.y=gh;
   // keep the camera from sitting exactly on the water surface
   if(Math.abs(camera.position.y)<0.012)camera.position.y=camT.y<0?-0.012:0.012;
   camera.lookAt(camT.x+Math.sin(yaw)*0.3,camT.y+(PL.car?0:0.01),camT.z+Math.cos(yaw)*0.3);
 }
-function hitPed(x,z){for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.role==='diver'||p.state==='down')continue;const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz<0.0016)return true}return false}
+function hitPedOld(x,z){for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.role==='diver'||p.state==='down')continue;const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz<0.0016)return true}return false}
 
 // ---- punches: knock people down; hitting a passer-by gets the police called
 let punchQ=false;
@@ -2047,60 +2095,105 @@ function updateDown(p,dt){p.downT-=dt;p.amp=0;p.piv=0.005;
   if(p.downT>0.6)p.pitch=Math.max(-1.5,(p.pitch||0)-dt*7);else p.pitch=Math.min(0,(p.pitch||0)+dt*3);
   if(p.downT<=0){p.pitch=0;if(p.role==='civ'){p.state=p.off?(p.prevState==='flee'?'flee':'waitcop'):'scared';p.fleeT=8}else p.state=p.prevState||'walk';return true}return false}
 
-// ---- driving: E next to a car takes it; E again parks it
-const PCARS=[];   // cars the player has left parked
-function useCar(){if(PL.car){leaveCar(false);return}if(PL.swim)return;
-  let best=null,bd=0.4;
+// ---- collisions: circles are pushed out of building walls, props and vehicles, so you slide along them smoothly
+const _seen=[];
+function pushOut(x,z,r,y,h,out){let px=0,pz=0;_seen.length=0;
+  const i0=Math.floor((x-r)/CELL),i1=Math.floor((x+r)/CELL),j0=Math.floor((z-r)/CELL),j1=Math.floor((z+r)/CELL);
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=BGRID.get(cellKey(i,j));if(!a)continue;
+    for(const b of a){if(_seen.includes(b))continue;_seen.push(b);if(!(y<BTop[b]-0.01&&y+h>BBot[b]))continue;
+      const s=BSt[b],n=BCn[b];let ins=false,bd=1e9,cx=0,cz=0;
+      for(let k=0,q=n-1;k<n;q=k++){const xi=BCo[2*(s+k)]/16,zi=BCo[2*(s+k)+1]/16,xq=BCo[2*(s+q)]/16,zq=BCo[2*(s+q)+1]/16;
+        if(((zi>z)!==(zq>z))&&(x<(xq-xi)*(z-zi)/(zq-zi)+xi))ins=!ins;
+        const ex=xi-xq,ez=zi-zq,L2=ex*ex+ez*ez||1e-9,t=clamp(((x-xq)*ex+(z-zq)*ez)/L2,0,1),qx=xq+ex*t,qz=zq+ez*t,d=(x-qx)**2+(z-qz)**2;if(d<bd){bd=d;cx=qx;cz=qz}}
+      const d=Math.sqrt(bd);
+      if(ins){const k=(d+r)/(d||1e-6);px+=(cx-x)*k;pz+=(cz-z)*k}
+      else if(d<r){const k=(r-d)/(d||1e-6);px+=(x-cx)*k;pz+=(z-cz)*k}}}
+  const ci=Math.floor(x/2),cj=Math.floor(z/2);
+  for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const a=COLG.get((ci+di)*100000+cj+dj);if(!a)continue;
+    for(let q=0;q<a.length;q+=3){const cr=a[q+2];if(cr<=0)continue;const dx=x+px-a[q],dz=z+pz-a[q+1],d=Math.hypot(dx,dz),m=cr+r;if(d<m){const k=d>1e-6?(m-d)/d:0;if(k){px+=dx*k;pz+=dz*k}else px+=m}}}
+  out[0]=px;out[1]=pz;return out}
+// vehicles as boxes: push a circle out along the shallower axis
+function pushOutCars(x,z,r,out,skip){let px=0,pz=0;
+  const box=(cx,cz,hx,hz,hl,hw)=>{const dx=x+px-cx,dz=z+pz-cz,al=dx*hx+dz*hz,lt=dx*hz-dz*hx,pa=hl+r-Math.abs(al),pl=hw+r-Math.abs(lt);if(pa<=0||pl<=0)return;
+    if(pa<pl){const s=Math.sign(al)||1;px+=hx*pa*s;pz+=hz*pa*s}else{const s=Math.sign(lt)||1;px+=hz*pl*s;pz+=-hx*pl*s}};
+  for(const c of WALKCARS)box(c[0],c[1],c[2],c[3],c[4],c[5]);
+  for(const c of PCARS)if(c!==skip)box(c.x,c.z,Math.sin(c.yaw),Math.cos(c.yaw),c.len/2,c.wid/2);
+  for(const u of UNITLIST){if(u===skip)continue;const fx=u.fx??0,fz=u.fz??1,hl=Math.hypot(fx,fz)||1;box(u.g.position.x,u.g.position.z,fx/hl,fz/hl,0.24,0.1)}
+  out[0]=px;out[1]=pz;return out}
+const _pq=[0,0],_pc=[0,0];
+
+// ---- driving: E next to a car (moving or parked) takes it; E again parks it
+const PCARS=[],TAKEN=new Set();   // cars the player left parked; kerbside cars already taken
+const pkey=o=>Math.round(o.x*100)+','+Math.round(o.z*100);
+function nearestCar(maxD){let best=null,bd=maxD;
   for(const pc of PCARS){const d=Math.hypot(pc.x-PL.x,pc.z-PL.z);if(d<bd){bd=d;best={park:pc}}}
-  for(const F of fleets)for(const c of F.veh){if(!c.on||c.out||c.crash||c.px===undefined||!F.det[c.ty])continue;const dx=c.px-PL.x,dz=c.pz-PL.z;if(Math.abs(dx)>0.6||Math.abs(dz)>0.6)continue;const d=Math.hypot(dx,dz);if(d<bd){bd=d;best={c}}}
-  if(!best)return;
-  let car;
-  if(best.park){car=best.park;PCARS.splice(PCARS.indexOf(car),1);for(const k of car.coll)delColl(...k)}
-  else{const c=best.c;c.taken=true;lbDel(c);c.out=true;
-    const[bg,gg]=parkGeo(c.ty),body=new THREE.InstancedMesh(bg,detMat,1),glass=new THREE.InstancedMesh(gg,glassMat,1);body.setColorAt(0,new THREE.Color(...c.col));body.castShadow=true;glass.renderOrder=2;
-    const grp=new THREE.Group();body.setMatrixAt(0,new THREE.Matrix4());glass.setMatrixAt(0,new THREE.Matrix4());grp.add(body,glass);noRay(grp);scene.add(grp);
-    car={grp,ty:c.ty,len:c.len,wid:c.sz[0],x:c.px,z:c.pz,y:PL.y,yaw:Math.atan2(c.hx,c.hz),v:c.v*0.5,steer:0,pitch:0,coll:[]}}
+  for(const F of fleets)for(const c of F.veh){if(!c.on||c.out||c.crash||c.px===undefined||!F.det[c.ty])continue;const dx=c.px-PL.x,dz=c.pz-PL.z;if(Math.abs(dx)>bd||Math.abs(dz)>bd)continue;const d=Math.hypot(dx,dz);if(d<bd){bd=d;best={c}}}
+  const ti=Math.floor(PL.x/TILE),tj=Math.floor(PL.z/TILE);
+  for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const t=TILES.get((ti+di)*10000+tj+dj);if(!t||!t.parked||!t.near||!t.near.visible)continue;
+    for(const o of t.parked){if(o.gone)continue;const d=Math.hypot(o.x-PL.x,o.z-PL.z);if(d<bd){bd=d;best={kerb:o}}}}
+  return best}
+function carFrom(ty,col,x,y,z,yaw,v){const[bg,gg]=parkGeo(ty),body=new THREE.InstancedMesh(bg,detMat,1),glass=new THREE.InstancedMesh(gg,glassMat,1);body.setColorAt(0,new THREE.Color(...col));body.castShadow=true;glass.renderOrder=2;
+  const grp=new THREE.Group();body.setMatrixAt(0,new THREE.Matrix4());glass.setMatrixAt(0,new THREE.Matrix4());body.frustumCulled=glass.frustumCulled=false;grp.add(body,glass);noRay(grp);scene.add(grp);
+  bg.computeBoundingBox();const bb=bg.boundingBox;return{grp,ty,len:bb.max.z-bb.min.z,wid:bb.max.x-bb.min.x,x,z,y,yaw,v,steer:0,pitch:0,coll:[]}}
+const _zero=new THREE.Matrix4().makeScale(0,0,0);
+function useCar(){if(PL.car){leaveCar(false);return}if(PL.swim)return;
+  const best=nearestCar(0.75);if(!best)return;let car;
+  if(best.park){car=best.park;PCARS.splice(PCARS.indexOf(car),1);for(const k of car.coll)delColl(...k);car.coll=[]}
+  else if(best.kerb){const o=best.kerb;o.gone=true;TAKEN.add(pkey(o));o.bm.setMatrixAt(o.k,_zero);o.gm.setMatrixAt(o.k,_zero);o.bm.instanceMatrix.needsUpdate=o.gm.instanceMatrix.needsUpdate=true;for(const k of o.coll)delColl(...k);
+    car=carFrom(o.ty,[o.c.r,o.c.g,o.c.b],o.x,o.y,o.z,o.ry,0);
+    // pull out of the parking space into the lane, so the car is never boxed in by its neighbours
+    const ux=o.cx-o.x,uz=o.cz-o.z,ul=Math.hypot(ux,uz)||1;let off=0.22;
+    for(const d of[0.12,0.16,0.2,0.24,0.28]){if(carFree(car,o.x+ux/ul*d,o.z+uz/ul*d)){off=d;break}}
+    car.x=o.x+ux/ul*off;car.z=o.z+uz/ul*off}
+  else{const c=best.c;c.taken=true;lbDel(c);c.out=true;WALKCARS=WALKCARS.filter(q=>Math.hypot(q[0]-c.px,q[1]-c.pz)>0.05);car=carFrom(c.ty,c.col,c.px,PL.y,c.pz,Math.atan2(c.hx,c.hz),c.v*0.5)}
   car.y=surfAt(car.x,car.z,car.y+0.2);PL.car=car;PEDS[0].hid=true;PL.swim=false;$('#prompt').hidden=true}
 function leaveCar(force){const car=PL.car;if(!car)return;if(!force&&Math.abs(car.v)>0.5)return;
   const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz,rz=fx;let ok=false;
-  for(const sd of[-1,1,-1.6,1.6]){const x=car.x+rx*(car.wid/2+0.07)*sd,z=car.z+rz*(car.wid/2+0.07)*sd;if(!hitColl(x,z,0.02)&&bldAtXZ(x,z)<0){PL.x=x;PL.z=z;ok=true;break}}
+  for(const sd of[-1,1,-1.6,1.6]){const x=car.x+rx*(car.wid/2+0.07)*sd,z=car.z+rz*(car.wid/2+0.07)*sd;pushOut(x,z,0.035,car.y,0.17,_pq);if(Math.hypot(_pq[0],_pq[1])<0.01&&bldAtXZ(x,z)<0){PL.x=x;PL.z=z;ok=true;break}}
   if(!ok&&!force)return;if(!ok){PL.x=car.x+rx*0.2;PL.z=car.z+rz*0.2}
-  PL.y=surfAt(PL.x,PL.z,car.y+0.1);PL.yaw=car.yaw;PL.gnd=true;PL.vy=0;PL.spd=0;car.v=0;PL.car=null;PEDS[0].hid=false;
-  car.coll=[[car.x+fx*car.len*0.25,car.z+fz*car.len*0.25,car.wid*0.5],[car.x-fx*car.len*0.25,car.z-fz*car.len*0.25,car.wid*0.5]];for(const k of car.coll)addColl(...k);
-  // forget colliders of cars that are taken again (radius 0 above), drop the oldest parked car past six
-  PCARS.push(car);if(PCARS.length>6){const o=PCARS.shift();scene.remove(o.grp);for(const k of o.coll)delColl(...k)}}
+  PL.y=surfAt(PL.x,PL.z,car.y+0.1);PL.yaw=car.yaw;PL.gnd=true;PL.vy=0;PL.spd=0;car.v=0;car.steer=0;PL.car=null;PEDS[0].hid=false;
+  PCARS.push(car);if(PCARS.length>6){const o=PCARS.shift();scene.remove(o.grp)}}
 const _cm=new THREE.Matrix4(),_cq=new THREE.Quaternion(),_ce=new THREE.Euler(0,0,0,'YXZ'),_cs=new THREE.Vector3(1,1,1),_cp=new THREE.Vector3();
-function carBlocked(car,x,z,y){const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz,rz=fx,L=car.len/2,W=car.wid/2,dir=car.v>=0?1:-1;
-  for(const s of[-0.8,0,0.8]){const px=x+fx*L*dir+rx*W*s,pz=z+fz*L*dir+rz*W*s;
-    if(!inBorder(px,pz)||hitColl(px,pz,0.02)||hitCar(px,pz,0.02))return true;
-    const b=bldAtXZ(px,pz);if(b>=0&&y<BTop[b]-0.02&&y+0.1>BBot[b])return true;
-    const g=surfAt(px,pz,y+0.12);if(g<y-0.22||(SURF_KIND===0&&landAt(px,pz)<0.5&&g<0))return true;
-    for(const u of UNITLIST){const dx=px-u.g.position.x,dz=pz-u.g.position.z;if(dx*dx+dz*dz<0.03)return true}}
-  return false}
+// can the car stand here? (water and drops off bridges or ledges act as walls)
+function carGroundOK(car,x,z){const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),L=car.len*0.5;
+  for(const s of[1,-1]){const px=x+fx*L*s,pz=z+fz*L*s,g=surfAt(px,pz,car.y+0.12);if(g<car.y-0.2||(SURF_KIND===0&&landAt(px,pz)<0.5&&g<0.02)||!inBorder(px,pz))return false}return true}
+function carFree(car,x,z){const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz,rz=fx,L=car.len/2,W=car.wid/2;
+  for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]){const px=x+fx*L*a+rx*W*b,pz=z+fz*L*a+rz*W*b;pushOut(px,pz,0.03,car.y,0.12,_pq);pushOutCars(px,pz,0.03,_pc,car);if(Math.abs(_pq[0])+Math.abs(_pq[1])+Math.abs(_pc[0])+Math.abs(_pc[1])>1e-5)return false}
+  return carGroundOK(car,x,z)}
 function driveCar(dt){const car=PL.car;
   const thr=(keys.KeyW||keys.ArrowUp?1:0),brk=(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
-  if(thr)car.v+=(car.v<0?3:1.1)*dt;
-  if(brk)car.v-=(car.v>0.05?3:0.7)*dt;
-  if(keys.Space)car.v*=Math.max(0,1-3*dt);
-  car.v-=car.v*0.18*dt;if(!thr&&!brk)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),0.15*dt);
-  car.v=clamp(car.v,-0.6,3.4);
-  car.steer+=clamp(turn*Math.min(0.55,0.25+0.6/(1+Math.abs(car.v)))-car.steer,-dt*2.5,dt*2.5);
-  car.yaw-=car.steer*car.v*dt/(car.len*0.75);
-  const nx=car.x+Math.sin(car.yaw)*car.v*dt,nz=car.z+Math.cos(car.yaw)*car.v*dt;
-  if(Math.abs(car.v)>1e-4){if(carBlocked(car,nx,nz,car.y)){if(Math.abs(car.v)>1.2)thud();car.v=-car.v*0.25}else{car.x=nx;car.z=nz}}
+  const N=Math.max(1,Math.ceil(dt/0.0125)),h=dt/N;
+  for(let it=0;it<N;it++){
+    if(thr)car.v+=(car.v<-0.02?3.2:1.25)*h;
+    if(brk)car.v-=(car.v>0.02?3.2:0.9)*h;
+    if(keys.Space)car.v*=Math.max(0,1-3.5*h);
+    car.v-=car.v*0.16*h;if(!thr&&!brk)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),0.25*h);
+    car.v=clamp(car.v,-0.7,3.4);
+    const maxS=Math.min(0.6,0.2+0.55/(1+Math.abs(car.v)*1.5));car.steer+=clamp(turn*maxS-car.steer,-h*3,h*3);
+    car.yaw-=car.steer*car.v*h/(car.len*0.6);
+    let nx=car.x+Math.sin(car.yaw)*car.v*h,nz=car.z+Math.cos(car.yaw)*car.v*h;
+    if(!carGroundOK(car,nx,nz)){car.v*=-0.15;continue}
+    // push the car's outline (8 points) out of walls, posts and other vehicles
+    const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz,rz=fx,L=car.len/2-0.02,W=car.wid/2-0.02;let tx=0,tz=0;
+    for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]){const px=nx+fx*L*a+rx*W*b,pz=nz+fz*L*a+rz*W*b;
+      pushOut(px,pz,0.025,car.y,0.12,_pq);pushOutCars(px,pz,0.02,_pc,car);const qx=_pq[0]+_pc[0],qz=_pq[1]+_pc[1];
+      if(Math.abs(qx)>Math.abs(tx))tx=qx;if(Math.abs(qz)>Math.abs(tz))tz=qz}
+    const pl=Math.hypot(tx,tz);
+    if(pl>1e-5){const n0=tx/pl,n1=tz/pl,fn=fx*n0+fz*n1;if(car.v*fn<0){if(Math.abs(car.v*fn)>1.1&&it===0)thud();car.v*=1-fn*fn*0.95}
+      nx+=clamp(tx,-0.05,0.05);nz+=clamp(tz,-0.05,0.05)}
+    car.x=nx;car.z=nz}
   const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),L=car.len*0.4;
   const yc=surfAt(car.x,car.z,car.y+0.12),yf=surfAt(car.x+fx*L,car.z+fz*L,car.y+0.15),yb=surfAt(car.x-fx*L,car.z-fz*L,car.y+0.15);
-  car.y=Math.max(yc,(yf+yb)/2);car.pitch=lerp(car.pitch,-Math.atan2(yf-yb,2*L),Math.min(1,dt*8));
+  car.y=lerp(car.y,Math.max(yc,(yf+yb)/2),Math.min(1,dt*20));car.pitch=lerp(car.pitch,-Math.atan2(yf-yb,2*L),Math.min(1,dt*8));
   // people in the way are knocked aside
   if(Math.abs(car.v)>0.25)for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.role==='diver'||p.state==='down')continue;const dx=p.x-(car.x+fx*car.len*0.45),dz=p.z-(car.z+fz*car.len*0.45);if(dx*dx+dz*dz<0.012){knockDown(p,fx,fz,4.5);thud()}}
-  _ce.set(car.pitch,car.yaw,0);_cq.setFromEuler(_ce);_cp.set(car.x,car.y+0.005,car.z);_cm.compose(_cp,_cq,_cs);for(const m of car.grp.children){m.setMatrixAt(0,_cm);m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere()}
+  _ce.set(car.pitch,car.yaw,0);_cq.setFromEuler(_ce);_cp.set(car.x,car.y+0.005,car.z);_cm.compose(_cp,_cq,_cs);for(const m of car.grp.children){m.setMatrixAt(0,_cm);m.instanceMatrix.needsUpdate=true}
   PL.x=car.x;PL.z=car.z;PL.y=car.y;
   $('#spd').textContent=Math.round(Math.abs(car.v)*36)+' km/h'}
 // a hint when a car is close enough to take
 function updatePrompt(){if(frameNo%10)return;let txt='';
   if(PL.car)txt=Math.abs(PL.car.v)>0.5?'':'E to get out';
-  else if(!PL.swim){let near=PCARS.some(pc=>Math.hypot(pc.x-PL.x,pc.z-PL.z)<0.4);if(!near)for(const F of fleets){for(const c of F.veh){if(c.on&&!c.out&&!c.crash&&c.px!==undefined&&F.det[c.ty]&&Math.abs(c.px-PL.x)<0.4&&Math.abs(c.pz-PL.z)<0.4&&Math.hypot(c.px-PL.x,c.pz-PL.z)<0.4){near=true;break}}if(near)break}
-    if(near)txt='E to drive'}
+  else if(!PL.swim){if(nearestCar(0.75))txt='E to drive'}
   else txt=PL.y<SWIMY-0.02?'Space to rise · C to dive':'C to dive';
   $('#prompt').hidden=!txt;$('#prompt').textContent=txt;$('#spd').hidden=!PL.car}
 
@@ -2174,6 +2267,40 @@ function updateSea(dt){
   bubG.attributes.position.needsUpdate=true;
 }
 
+
+// =============== 3D grass: tufts of blades on lawns and in parks around the player, swaying in the wind ===============
+const GR=4.2,GC=2,GSP=0.06,GMAX=32000,GRP={value:new THREE.Vector3()};
+const TUFT=(()=>{const P=[],C=[],N=[],R=mkRng(99);for(let k=0;k<9;k++){const a=R()*6.283,o=Math.sqrt(R())*0.024,ox=Math.cos(a)*o,oz=Math.sin(a)*o,ry=R()*6.283,w=0.0028+R()*0.0018,h=0.016+R()*0.022,lean=0.004+R()*0.01,cx=Math.cos(ry)*w,cz=Math.sin(ry)*w;
+    P.push(ox-cx,0,oz-cz,ox+cx,0,oz+cz,ox+lean*Math.cos(a),h,oz+lean*Math.sin(a));const t=0.75+R()*0.5;C.push(0.035,0.07,0.018,0.035,0.07,0.018,0.2*t,0.3*t,0.08*t);N.push(0,1,0,0,1,0,0.2,1,0.2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g})();
+const grassMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,side:THREE.DoubleSide});
+grassMat.onBeforeCompile=sh=>{sh.uniforms.uT=U.time;sh.uniforms.uP=GRP;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;uniform vec3 uP;').replace('#include <begin_vertex>',`#include <begin_vertex>
+vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);float fd=1.0-smoothstep(${(GR-1.4).toFixed(2)},${GR.toFixed(2)},distance(ip.xz,uP.xz));transformed*=fd;
+float hy=position.y/0.035,wv=sin(uT*1.6+ip.x*3.0+ip.z*2.1)+0.45*sin(uT*3.7+ip.x*11.0+ip.z*7.0);transformed.x+=wv*0.005*hy*hy;transformed.z+=wv*0.0035*hy*hy;`)};
+const grass=new THREE.InstancedMesh(TUFT,grassMat,GMAX);grass.count=0;grass.frustumCulled=false;grass.receiveShadow=true;noRay(grass);grass.setColorAt(0,new THREE.Color());scene.add(grass);
+const GCH=new Map();let gKey='',gDirty=true,grassQ=1;
+function grassChunk(i,j){const out=[],R=mkRng((i*92821)^(j*68917)^5),x0=i*GC,z0=j*GC,per=0.01/(GSP*GSP);
+  for(let a=0;a<GC;a+=0.1)for(let b=0;b<GC;b+=0.1){const x=x0+a+0.05,z=z0+b+0.05,m=mIdx(x,z);if(m<0)continue;
+    if(MA[m]<130||MA[m+2]>110||MB[m+2]>110)continue;
+    let dens;if(MA[m+1]>110||MB[m+1]>110)dens=1;else if(MB[m]>110)dens=0.55;else{dens=LAWN[m>>2]/255;if(dens<0.3)continue}
+    if(bldAtXZ(x,z)>=0||onRoad(x,z,0.05))continue;
+    const cnt=Math.round(per*dens+R()*0.6);
+    for(let k=0;k<cnt;k++){const px=x+(R()-0.5)*0.1,pz=z+(R()-0.5)*0.1;out.push(px,hAt(px,pz)-0.002,pz,R()*6.283,0.75+R()*0.55+dens*0.2,R())}}
+  return new Float32Array(out)}
+function updateGrass(){GRP.value.set(PL.x,PL.y,PL.z);
+  const on=!PL.swim&&!UW.under&&!(PL.car&&Math.abs(PL.car.v)>2.2);grass.visible=on;if(!on)return;
+  const ci=Math.floor(PL.x/GC),cj=Math.floor(PL.z/GC),k=ci+','+cj,R=Math.ceil((GR+GC)/GC);
+  let made=0;for(let di=-R;di<=R&&made<2;di++)for(let dj=-R;dj<=R&&made<2;dj++){const kk=(ci+di)+','+(cj+dj);if(GCH.has(kk))continue;if(Math.hypot(di,dj)*GC>GR+GC*1.5)continue;GCH.set(kk,grassChunk(ci+di,cj+dj));made++;gDirty=true}
+  if(k===gKey&&!gDirty)return;gKey=k;gDirty=false;
+  const M=grass.instanceMatrix.array,Cc=grass.instanceColor.array;let n=0;
+  const list=[];for(let di=-R;di<=R;di++)for(let dj=-R;dj<=R;dj++){const d=Math.hypot(di,dj)*GC;if(d>GR+GC*1.5)continue;const c=GCH.get((ci+di)+','+(cj+dj));if(c)list.push([d,c])}
+  list.sort((a,b)=>a[0]-b[0]);
+  for(const[,c]of list)for(let q=0;q<c.length&&n<GMAX;q+=6){if(c[q+5]>grassQ)continue;const x=c[q],z=c[q+2];if(Math.abs(x-PL.x)>GR+GC||Math.abs(z-PL.z)>GR+GC)continue;const r=c[q+3],s=c[q+4],cs=Math.cos(r)*s,sn=Math.sin(r)*s,j=n*16,sh=c[q+5];
+    M[j]=cs;M[j+1]=0;M[j+2]=-sn;M[j+3]=0;M[j+4]=0;M[j+5]=s;M[j+6]=0;M[j+7]=0;M[j+8]=sn;M[j+9]=0;M[j+10]=cs;M[j+11]=0;M[j+12]=x;M[j+13]=c[q+1];M[j+14]=z;M[j+15]=1;
+    Cc[n*3]=0.82+0.45*sh*sh;Cc[n*3+1]=0.9+0.2*sh;Cc[n*3+2]=0.75+0.2*sh;n++}
+  grass.count=n;grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;
+  if(GCH.size>400){for(const kk of GCH.keys()){const[a,b]=kk.split(',').map(Number);if(Math.abs(a-ci)>R+3||Math.abs(b-cj)>R+3)GCH.delete(kk)}}}
 function updatePeds(dt){
   const pl=PL;let spawned=0;if(pedWarm&&PEDS.filter(p=>p.role==='civ'&&p.on).length>=NPED*0.9)pedWarm=false;
   for(let k=1;k<PEDS.length;k++){const p=PEDS[k];
@@ -2209,7 +2336,8 @@ function updateCulling(){
     if(t.top===undefined){let m=0;for(const b of t.blds)m=Math.max(m,BTop[b]);t.top=m}
     let vis=false;for(const fx of[0.1,0.5,0.9]){for(const fz of[0.1,0.5,0.9]){const x=t.cx+(fx-0.5)*TILE,z=t.cz+(fz-0.5)*TILE,y=Math.max(t.top,hAt(x,z)+0.3);if(rayClear(E.x,E.y,E.z,x,y,z)){vis=true;break}}if(vis)break}
     t.occ=!vis}
-  for(const t of tileList){const v=t.dist<=VISR&&!t.occ;if(v!==t.vis){t.vis=v;for(const m of t.meshes)m.visible=v;if(t.treeFar)t.treeFar.visible=v&&!t.near?.visible;if(t.near&&!v)t.near.visible=false}}
+  for(const t of tileList){const v=t.dist<=VISR&&!t.occ;if(v!==t.vis){t.vis=v;for(const m of t.meshes)m.visible=v;if(t.treeFar)t.treeFar.visible=v&&!t.near?.visible;if(t.near&&!v)t.near.visible=false}
+    if(t.bldMesh){const L=t.dist<150?0:t.dist<380?1:2,l1=t.bldL1||t.bldMesh,l2=t.bldL2;t.bldMesh.visible=v&&(L===0||(L===1&&!t.bldL1));if(t.bldL1)t.bldL1.visible=v&&L===1;if(l2)l2.visible=v&&L===2}}
 }
 
 // =============== minimap and city map ===============
@@ -2272,6 +2400,7 @@ let lastTrf='',ftAvg=16,lastNow=0,pr=Math.min(devicePixelRatio,1.25),govT=0;
 function updateTraffic(){const d=carDemand(tod),s=d>0.88?'Rush hour, heavy':d>0.62?'Busy':d>0.35?'Moderate':'Light';if(s!==lastTrf){lastTrf=s;$('#trfO').textContent=s}}
 function govern(now){if(lastNow){const f=now-lastNow;if(f<250)ftAvg=ftAvg*0.95+f*0.05}lastNow=now;if(now-govT<1500||document.hidden)return;govT=now;
   const maxPR=Math.min(devicePixelRatio,1.25);
+  if(ftAvg>30&&grassQ>0.35){grassQ=Math.max(0.35,grassQ-0.15);gDirty=true}else if(ftAvg<20&&grassQ<1){grassQ=Math.min(1,grassQ+0.1);gDirty=true}
   if(ftAvg>30){DRAWD=Math.max(320,Math.min(DRAWD,1400)*0.85);if(DRAWD<=500&&pr>0.7){pr=Math.max(0.7,pr-0.1);renderer.setPixelRatio(pr)}}
   else if(ftAvg<19){if(pr<maxPR){pr=Math.min(maxPR,pr+0.05);renderer.setPixelRatio(pr)}else DRAWD=Math.min(650,DRAWD*1.1)}}
 const clock=new THREE.Clock(),_F=new THREE.Vector3();
@@ -2290,7 +2419,7 @@ function frame(){
   }
   const focus=_F.set(PL.x,PL.y,PL.z),fd=20;
   updateShadow(focus,fd);updateTiles(focus);
-  frameNo++;simT+=dt;FX=focus.x;FZ=focus.z;WALKCARS=[];updateSignals();for(const F of fleets)updateFleet(F,dt);updateRail(dt);updateBoats(dt,t);updatePort(dt);U.time.value=simT;updateCranes();updateIncidents(dt);updatePeds(dt);updateSea(dt);updatePrompt();updateTraffic();
+  frameNo++;simT+=dt;FX=focus.x;FZ=focus.z;WALKCARS=[];updateSignals();for(const F of fleets)updateFleet(F,dt);updateRail(dt);updateBoats(dt,t);updatePort(dt);U.time.value=simT;updateCranes();updateIncidents(dt);updatePeds(dt);updateSea(dt);updatePrompt();updateGrass();updateTraffic();
   if(frameNo%5===0)drawMini();if(mapOpen&&frameNo%30===0)drawBig();
   waterTex.offset.set(t*0.004,t*0.0025);
   for(const s of FOGS){s.position.x+=s.userData.v*dt;if(s.position.x>220)s.position.x=-900;s.material.opacity=fogAmt*0.6*s.userData.o*smooth(220,100,s.position.x)*smooth(-900,-780,s.position.x);s.material.color.copy(scene.fog.color).lerp(WHITE,0.4*dayK)}
