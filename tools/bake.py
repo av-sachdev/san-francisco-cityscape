@@ -63,12 +63,13 @@ def fill(draw, outer, inner, v, bg=0, s=SS):
     for r in inner:
         if len(r) > 2: draw.polygon([px(*p, s) for p in r], fill=bg)
 
-# south-east: round Alameda Point, along Alameda's and Bay Farm Island's bay shores, round the south end of Oakland Airport,
-# back north over the airport's landside to San Leandro Bay, up the Tidal Canal and the Oakland Estuary to West Oakland
-ALAMEDA_BORDER = [(-122.3420, 37.7930), (-122.3470, 37.7800), (-122.3420, 37.7660), (-122.3220, 37.7560), (-122.2950, 37.7530),
-    (-122.2700, 37.7480), (-122.2630, 37.7380), (-122.2580, 37.7230), (-122.2470, 37.7060), (-122.2300, 37.6930),
-    (-122.2050, 37.6900), (-122.1850, 37.6990), (-122.1880, 37.7140), (-122.1980, 37.7260), (-122.2100, 37.7350),
-    (-122.2200, 37.7440), (-122.2290, 37.7560), (-122.2320, 37.7650), (-122.2400, 37.7735), (-122.2530, 37.7800),
+# south-east: from the county line at Candlestick straight across the open bay to the south end of Oakland Airport,
+# back north over the airport's landside to San Leandro Bay, up the mainland bank of the Tidal Canal (so all of Alameda island is in)
+# and along the Oakland Estuary to West Oakland
+ALAMEDA_BORDER = [(-122.3450, 37.7020), (-122.3100, 37.6935), (-122.2700, 37.6910), (-122.2350, 37.6905),
+    (-122.2050, 37.6905), (-122.1850, 37.6990), (-122.1880, 37.7140), (-122.1980, 37.7260), (-122.2100, 37.7350),
+    (-122.2200, 37.7440), (-122.2222, 37.7590), (-122.2228, 37.7620), (-122.2252, 37.7658), (-122.2298, 37.7689),
+    (-122.2360, 37.7720), (-122.2400, 37.7740), (-122.2530, 37.7800),
     (-122.2660, 37.7870), (-122.2770, 37.7925), (-122.28925, 37.79995)]
 # ---------------- border: SF city limits + a bit of Sausalito + the Bay Bridge's Oakland touchdown
 # south edge = the real San Francisco / San Mateo county line (OSM relation 111968), straight along ~37.7082
@@ -76,8 +77,7 @@ bnd = json.load(open(os.path.join(RAW, 'boundary.json'), encoding='utf-8'))['ele
 south = sorted({(round(g['lon'], 6), round(g['lat'], 6)) for m in bnd['members'] if m['type'] == 'way' for g in m.get('geometry', [])
                 if g['lat'] < 37.712 and -122.522 < g['lon'] < -122.37})
 BORDER_LL = [(-122.5235, 37.7082)] + [(lo, la) for lo, la in south] + [
-    (-122.362, 37.7083), (-122.350, 37.7125), (-122.346, 37.7250), (-122.358, 37.7460), (-122.371, 37.7700),
-    (-122.372, 37.7880), (-122.352, 37.7990), (-122.343, 37.8040),                       # around Yerba Buena
+    (-122.362, 37.7083),
     ALAMEDA_BORDER, (-122.28698, 37.80842), (-122.28925, 37.81635),   # West Oakland, out to the BART station
     (-122.292, 37.8220), (-122.293, 37.8320),   # Oakland touchdown, toll plaza, port cranes
     (-122.305, 37.8380), (-122.330, 37.8360), (-122.358, 37.8410), (-122.380, 37.8420),   # north of Treasure Island
