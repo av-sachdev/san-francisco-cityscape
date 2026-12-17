@@ -14,13 +14,15 @@ KX = (111412.84*math.cos(phi) - 93.5*math.cos(3*phi)) / 10   # units per degree 
 KZ = (111132.92 - 559.82*math.cos(2*phi) + 1.175*math.cos(4*phi)) / 10
 def P(lon, lat): return ((lon-LON0)*KX, -(lat-LAT0)*KZ)
 def LL(x, z): return (LON0 + x/KX, LAT0 - z/KZ)
-TX0, TX1, TZ0, TZ1 = -770, 1500, -1240, 720
+TX0, TX1, TZ0, TZ1 = -770, 2300, -1240, 895   # east and south far enough for Alameda and Oakland Airport
+ORG = (765, 0)              # coordinates are stored in 16ths of a unit as int16, relative to this point, so the map can be 4000 units wide
+def rel(a): a = np.array(a, dtype=np.float64).reshape(-1, 2); return np.round((a - ORG)*16).astype(np.int16)
 SS = 2                      # mask supersampling (px per unit at draw time)
 MW, MH = (TX1-TX0), (TZ1-TZ0)
 def px(x, z, s=SS): return ((x-TX0)*s, (z-TZ0)*s)
 def load(n):
     els, seen = [], set()
-    for f in (n, n+'_n', n+'_n2'):
+    for f in (n, n+'_n', n+'_n2', n+'_a'):   # _a: Alameda and Oakland Airport (tools/fetch_alameda.py)
         fn = os.path.join(RAW, f+'.json')
         if not os.path.exists(fn): continue
         for e in json.load(open(fn, encoding='utf-8'))['elements']:
@@ -61,6 +63,13 @@ def fill(draw, outer, inner, v, bg=0, s=SS):
     for r in inner:
         if len(r) > 2: draw.polygon([px(*p, s) for p in r], fill=bg)
 
+# south-east: round Alameda Point, along Alameda's and Bay Farm Island's bay shores, round the south end of Oakland Airport,
+# back north over the airport's landside to San Leandro Bay, up the Tidal Canal and the Oakland Estuary to West Oakland
+ALAMEDA_BORDER = [(-122.3420, 37.7930), (-122.3470, 37.7800), (-122.3420, 37.7660), (-122.3220, 37.7560), (-122.2950, 37.7530),
+    (-122.2700, 37.7480), (-122.2630, 37.7380), (-122.2580, 37.7230), (-122.2470, 37.7060), (-122.2300, 37.6930),
+    (-122.2050, 37.6900), (-122.1850, 37.6990), (-122.1880, 37.7140), (-122.1980, 37.7260), (-122.2100, 37.7350),
+    (-122.2200, 37.7440), (-122.2290, 37.7560), (-122.2320, 37.7650), (-122.2400, 37.7735), (-122.2530, 37.7800),
+    (-122.2660, 37.7870), (-122.2770, 37.7925), (-122.28925, 37.79995)]
 # ---------------- border: SF city limits + a bit of Sausalito + the Bay Bridge's Oakland touchdown
 # south edge = the real San Francisco / San Mateo county line (OSM relation 111968), straight along ~37.7082
 bnd = json.load(open(os.path.join(RAW, 'boundary.json'), encoding='utf-8'))['elements'][0]
@@ -69,8 +78,7 @@ south = sorted({(round(g['lon'], 6), round(g['lat'], 6)) for m in bnd['members']
 BORDER_LL = [(-122.5235, 37.7082)] + [(lo, la) for lo, la in south] + [
     (-122.362, 37.7083), (-122.350, 37.7125), (-122.346, 37.7250), (-122.358, 37.7460), (-122.371, 37.7700),
     (-122.372, 37.7880), (-122.352, 37.7990), (-122.343, 37.8040),                       # around Yerba Buena
-    (-122.32466, 37.80302), (-122.31218, 37.80121), (-122.30026, 37.79977), 
-    (-122.28925, 37.79995), (-122.28698, 37.80842), (-122.28925, 37.81635),   # West Oakland, out to the BART station
+    ALAMEDA_BORDER, (-122.28698, 37.80842), (-122.28925, 37.81635),   # West Oakland, out to the BART station
     (-122.292, 37.8220), (-122.293, 37.8320),   # Oakland touchdown, toll plaza, port cranes
     (-122.305, 37.8380), (-122.330, 37.8360), (-122.358, 37.8410), (-122.380, 37.8420),   # north of Treasure Island
     (-122.405, 37.8470), (-122.4125, 37.8580), (-122.4140, 37.8720), (-122.4280, 37.8800),  # Angel Island
@@ -78,6 +86,7 @@ BORDER_LL = [(-122.5235, 37.7082)] + [(lo, la) for lo, la in south] + [
     (-122.4745, 37.8600), (-122.4775, 37.8680), (-122.4870, 37.8680),                      # Sausalito waterfront and Old Town
     (-122.4975, 37.8580), (-122.5010, 37.8430), (-122.5040, 37.8300), (-122.5060, 37.8190), # over the Headlands ridge to the ocean
     (-122.5170, 37.8050), (-122.5250, 37.7900), (-122.5250, 37.7600)]
+BORDER_LL = [q for p in BORDER_LL for q in (p if isinstance(p, list) else [p])]
 BORDER = [P(lo, la) for lo, la in BORDER_LL]
 inbImg = Image.new('L', (MW*SS, MH*SS), 0); ImageDraw.Draw(inbImg).polygon([px(*p) for p in BORDER], fill=255)
 INB = np.array(inbImg)
@@ -92,12 +101,16 @@ L = Image.new('L', (MW*SS, MH*SS), 128); d = ImageDraw.Draw(L)
 for el in load('coast'):
     g = geom(el)
     if len(g) > 1: d.line([px(*p) for p in g], fill=255, width=3)
-for lon, lat in [(-122.46, 37.862), (-122.44, 37.872), (-122.52, 37.815), (-122.525, 37.75), (-122.36, 37.80), (-122.40, 37.83), (-122.47, 37.835), (-122.33, 37.75)]:
+for lon, lat in [(-122.46, 37.862), (-122.44, 37.872), (-122.52, 37.815), (-122.525, 37.75), (-122.36, 37.80), (-122.40, 37.83), (-122.47, 37.835), (-122.33, 37.75),
+                 (-122.30, 37.748), (-122.25, 37.695)]:   # bay round Alameda and OAK, San Leandro Bay, the estuary
     x, y = px(*P(lon, lat)); x, y = int(x), int(y)
     if 0 <= x < MW*SS and 0 <= y < MH*SS and L.getpixel((x, y)) == 128: ImageDraw.floodfill(L, (x, y), 0)
 A = np.array(L); land = (A > 0).astype(np.uint8)*255
 land[A == 255] = 255
 Lm = Image.fromarray(land); d = ImageDraw.Draw(Lm)
+# San Leandro Bay has no coastline in OSM, only its outline as a bay (tools/fetch_alameda.py): cut it out of the land
+for o, i, t in areas(load('bay')):
+    if t.get('name') == 'San Leandro Bay': fill(d, o, i, 0, bg=255)
 for o, i, t in areas(load('piers')):
     fill(d, o, i, 255, bg=255)
 for el in load('piers'):
@@ -188,7 +201,7 @@ KIND = {}
 for k in ('house', 'residential', 'apartments', 'terrace', 'detached', 'semidetached_house', 'dormitory', 'bungalow'): KIND[k] = 1
 for k in ('commercial', 'office', 'retail', 'hotel', 'supermarket', 'mall'): KIND[k] = 2
 for k in ('industrial', 'warehouse', 'shed', 'garage', 'garages', 'hangar', 'storage_tank', 'service', 'parking', 'carport', 'roof'): KIND[k] = 3
-for k in ('church', 'cathedral', 'school', 'public', 'civic', 'government', 'hospital', 'university', 'college', 'train_station', 'transportation', 'museum', 'chapel', 'temple', 'synagogue', 'fire_station', 'stadium'): KIND[k] = 4
+for k in ('terminal', 'church', 'cathedral', 'school', 'public', 'civic', 'government', 'hospital', 'university', 'college', 'train_station', 'transportation', 'museum', 'chapel', 'temple', 'synagogue', 'fire_station', 'stadium'): KIND[k] = 4
 def pnum(v):
     if v is None: return None
     v = str(v).strip().lower().replace(',', '.')
@@ -229,6 +242,8 @@ for fn in sorted(glob.glob(os.path.join(RAW, 'bld_*.json'))):
             r = r[:250]
             area = 0.5*sum(r[k][0]*r[k-1][1]-r[k-1][0]*r[k][1] for k in range(len(r)))
             if abs(area) < 0.04: continue
+            sx = max(p[0] for p in r)-min(p[0] for p in r); sz = max(p[1] for p in r)-min(p[1] for p in r)
+            if max(sx, sz) > 60 and abs(area) < 0.05*sx*sz: continue   # a broken outline: a long sliver across the map
             if area < 0: r = r[::-1]   # consistent winding
             bt = t.get('building', 'yes'); kind = KIND.get(bt, 0)
             hgt = pnum(t.get('height')) or pnum(t.get('building:height'))
@@ -249,6 +264,42 @@ for fn in sorted(glob.glob(os.path.join(RAW, 'bld_*.json'))):
             db.polygon([px(*p) for p in r], fill=255)
 print(' buildings', len(B), stats)
 BLD = np.array(bldImg)
+
+# ---------------- airport (Oakland International): runways, taxiways, aprons, gates; the airfield between them is grass
+print('airport')
+AERO = {'rw': [], 'tw': [], 'ap': [], 'gate': [], 'park': [], 'stand': [], 'jb': []}
+aeroImg = Image.new('L', (MW*SS, MH*SS), 0); da = ImageDraw.Draw(aeroImg)
+adImg = Image.new('L', (MW*SS, MH*SS), 0); dad = ImageDraw.Draw(adImg)
+rp = lambda g: [[round(x, 2), round(z, 2)] for x, z in g]
+for el in load('aero'):
+    t = el.get('tags', {}); a = t.get('aeroway')
+    if el['type'] == 'node':
+        x, z = P(el['lon'], el['lat'])
+        if inside(x, z) and a in ('gate', 'parking_position'): AERO['gate' if a == 'gate' else 'park'].append({'p': [round(x, 2), round(z, 2)], 'r': t.get('ref', '')})
+        continue
+    closed = el['type'] == 'way' and len(el.get('nodes', [])) > 3 and el['nodes'][0] == el['nodes'][-1]
+    if a == 'aerodrome':
+        for o, i, _ in areas([el]): fill(dad, o, i, 255)
+        continue
+    g = geom(el)
+    if el['type'] == 'way' and (len(g) < 2 or not any(inside(*q) for q in g)): continue
+    w = pnum(t.get('width'))
+    if a in ('parking_position', 'jet_bridge') and not closed:   # stand lines (where the nose wheel goes), jet bridges
+        AERO['stand' if a == 'parking_position' else 'jb'].append({'r': t.get('ref', ''), 'p': rp(g)}); continue
+    if a == 'runway' and not closed:
+        w = (w or 45)/10; AERO['rw'].append({'r': t.get('ref', ''), 'w': round(w, 2), 'p': rp(g)}); da.line([px(*q) for q in g], fill=255, width=int(w*SS))
+    elif a in ('taxiway', 'taxilane') and not closed:
+        w = (w or (23 if a == 'taxiway' else 15))/10; AERO['tw'].append({'r': t.get('ref', ''), 'w': round(w, 2), 'p': rp(g)}); da.line([px(*q) for q in g], fill=255, width=int(w*SS))
+    elif a in ('apron', 'runway', 'taxiway', 'helipad') and (closed or el['type'] == 'relation'):
+        for o, i, _ in areas([el]):
+            fill(da, o, i, 255)
+            for r in o:
+                if len(r) > 2 and any(inside(*q) for q in r): AERO['ap'].append(rp(simplify(r + [r[0]], 0.15)))
+AEROM = np.array(aeroImg); AD = np.array(adImg)
+AD[INB == 0] = 0
+print(' runways', len(AERO['rw']), 'taxiways', len(AERO['tw']), 'aprons', len(AERO['ap']), 'gates', len(AERO['gate']))
+ROAD = np.maximum(ROAD, AEROM)
+G[(AD > 0) & (AEROM == 0) & (BLD == 0) & (ROAD == 0)] = 255   # airfield grass
 vg = (VERGE > 0) & (ROAD == 0) & (BLD == 0) & (INB > 0) & (LAND > 128) & (LAKE == 0) & (SA == 0)
 # keep a narrow paved shoulder next to the freeway itself
 vg &= ~(np.array(fwyImg.filter(ImageFilter.MaxFilter(5))) > 0)
@@ -327,7 +378,7 @@ cnt = np.array([len(b[0]) for b in B], np.uint8)
 hh = np.array([round(b[1]*10) for b in B], np.uint16)
 mh = np.array([round(b[2]*10) for b in B], np.uint16)
 kd = np.array([b[3] for b in B], np.uint8)
-co = np.round(np.array([c for b in B for p in b[0] for c in p])*16).astype(np.int16)
+co = rel([c for b in B for p in b[0] for c in p]).reshape(-1)
 with open(os.path.join(OUT, 'bld.bin'), 'wb') as f:
     f.write(struct.pack('<II', len(B), len(co)//2))
     f.write(co.tobytes()); f.write(hh.tobytes()); f.write(mh.tobytes()); f.write(cnt.tobytes()); f.write(kd.tobytes())
@@ -338,7 +389,7 @@ refs = np.array([r for w in ways for r in w[5]], np.uint32)
 rs = np.cumsum([0]+[len(w[5]) for w in ways])[:-1].astype(np.uint32)
 with open(os.path.join(OUT, 'roads.bin'), 'wb') as f:
     f.write(struct.pack('<III', len(ways), len(nodes), len(refs)))
-    f.write(np.round(np.array(nodes)*16).astype(np.int16).tobytes()); f.write(refs.tobytes()); f.write(rs.tobytes())
+    f.write(rel(nodes).tobytes()); f.write(refs.tobytes()); f.write(rs.tobytes())
     f.write(np.array([len(w[5]) for w in ways], np.uint16).tobytes()); f.write(np.array([w[4] for w in ways], np.uint16).tobytes())
     f.write(np.array([w[0] for w in ways], np.uint8).tobytes()); f.write(np.array([w[1] for w in ways], np.uint8).tobytes())
     f.write(np.array([w[2]+128 for w in ways], np.uint8).tobytes()); f.write(np.array([w[3] for w in ways], np.uint8).tobytes())
@@ -349,7 +400,7 @@ free = lambda x, z: True
 def ok(x, z, s=SS):
     u, v = int((x-TX0)*s), int((z-TZ0)*s)
     if not (0 <= u < MW*s and 0 <= v < MH*s): return False
-    return INB[v, u] > 0 and LAND[v, u] > 128 and LAKE[v, u] == 0 and ROAD[v, u] == 0 and BLD[v, u] == 0 and SA[v, u] == 0
+    return INB[v, u] > 0 and LAND[v, u] > 128 and LAKE[v, u] == 0 and ROAD[v, u] == 0 and BLD[v, u] == 0 and SA[v, u] == 0 and AD[v, u] == 0
 T = []
 for el in load('trees'):
     x, z = P(el['lon'], el['lat'])
@@ -377,7 +428,7 @@ for k in np.random.default_rng(6).permutation(len(xs_)):
 print(' trees', len(T), 'mapped', nst)
 with open(os.path.join(OUT, 'trees.bin'), 'wb') as f:
     f.write(struct.pack('<I', len(T)))
-    f.write(np.round(np.array([c for t in T for c in t[:2]])*16).astype(np.int16).tobytes()); f.write(np.array([t[2] for t in T], np.uint8).tobytes())
+    f.write(rel([c for t in T for c in t[:2]]).tobytes()); f.write(np.array([t[2] for t in T], np.uint8).tobytes())
 
 # ---------------- rail lines (cable cars, streetcars)
 rail = []
@@ -396,6 +447,11 @@ for el in load('rail'):
                      'tun': t.get('tunnel', 'no') != 'no', 'br': t.get('bridge', 'no') != 'no', 'p': [[round(a, 2), round(b, 2)] for a, b in g]})
 
 NAMED = []
+def cen(e):   # a node's position, or the middle of a way's outline
+    if 'lon' in e: return e['lon'], e['lat']
+    if 'center' in e: return e['center']['lon'], e['center']['lat']
+    g = e.get('geometry') or [{'lon': 0, 'lat': 0}]
+    return sum(q['lon'] for q in g)/len(g), sum(q['lat'] for q in g)/len(g)
 def addNamed(els, kind):
     for o, i, t in areas(els):
         nm = t.get('name')
@@ -410,9 +466,9 @@ def addNamed(els, kind):
 addNamed(load('green'), 'park'); addNamed(load('sand'), 'beach'); addNamed(load('water'), 'water'); addNamed(load('piers'), 'pier')
 json.dump({'named': NAMED, 'proj': {'lon0': LON0, 'lat0': LAT0, 'kx': KX, 'kz': KZ}, 'ext': [TX0, TX1, TZ0, TZ1], 'res': RES, 'nx': NX, 'nz': NZ,
            'bd': {'ext': [BX0, BX1, BZ0, BZ1], 'res': BR, 'nx': len(bgx)-1, 'nz': len(bgz)-1},
-           'names': names, 'rail': rail, 'border': [[round(x, 2), round(z, 2)] for x, z in BORDER],
-           'signals': [[round(c[0], 2), round(c[1], 2)] for c in (P(e['lon'], e['lat']) for e in json.load(open(os.path.join(RAW, 'signals.json'), encoding='utf-8'))['elements']) if inside(*c)],
-           'police': [{'n': e['tags']['name'], 'p': [round(c[0], 2), round(c[1], 2)]} for e in json.load(open(os.path.join(RAW, 'police.json'), encoding='utf-8'))['elements']
-                      for c in [P(e.get('center', e)['lon'], e.get('center', e)['lat'])] if inside(*c) and re.search('Police Station|Police Department|Highway Patrol', e.get('tags', {}).get('name', '')) and e['type'] != 'relation'],
-           'cranes': [[round(c[0], 2), round(c[1], 2)] for c in (P(e['lon'], e['lat']) for e in json.load(open(os.path.join(RAW, 'cranes.json'), encoding='utf-8'))['elements']) if inside(*c)]}, open(os.path.join(OUT, 'meta.json'), 'w'), separators=(',', ':'))
+           'org': list(ORG), 'names': names, 'rail': rail, 'aero': AERO, 'border': [[round(x, 2), round(z, 2)] for x, z in BORDER],
+           'signals': [[round(c[0], 2), round(c[1], 2)] for c in (P(e['lon'], e['lat']) for e in load('signals')) if inside(*c)],
+           'police': [{'n': e['tags']['name'], 'p': [round(c[0], 2), round(c[1], 2)]} for e in load('police')
+                      for c in [P(*cen(e))] if inside(*c) and re.search('Police Station|Police Department|Highway Patrol', e.get('tags', {}).get('name', '')) and e['type'] != 'relation'],
+           'cranes': [[round(c[0], 2), round(c[1], 2)] for c in (P(e['lon'], e['lat']) for e in load('cranes')) if inside(*c)]}, open(os.path.join(OUT, 'meta.json'), 'w'), separators=(',', ':'))
 print('done')
