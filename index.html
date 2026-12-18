@@ -41,9 +41,9 @@ h1{font:700 22px/1 "DM Sans",sans-serif;margin:0;letter-spacing:-.2px;white-spac
 #incM{font-size:13.5px;font-weight:600;color:#fff;grid-column:2}
 #inc .acts{grid-column:3;grid-row:1/3;display:flex;gap:4px}
 #inc .acts button{min-height:28px;padding:0 9px;border-radius:9px;border:1px solid var(--line);font-size:11.5px}
-#stat,#wanted{position:static;padding:6px 11px;border-radius:20px;background:rgba(21,27,43,.85);font:700 10.5px/1.2 "DM Sans",sans-serif;letter-spacing:.02em;border:0;transform:none;box-shadow:none}
+#stat{position:static;padding:6px 11px;border-radius:20px;background:rgba(21,27,43,.85);font:700 10.5px/1.2 "DM Sans",sans-serif;letter-spacing:.02em;border:0;transform:none;box-shadow:none}
 #stat{color:var(--ok)}
-#wanted{color:#ffd257}
+#wanted{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;color:#fff;text-align:center}#wanted .wStars{display:flex;gap:4px;font:900 30px/1 'DM Sans',Arial,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.65)}#wanted .wStars i{font-style:normal;color:rgba(255,255,255,.18);-webkit-text-stroke:1.2px rgba(0,0,0,.55);transition:color .2s}#wanted .wStars i.on{color:#ffd257}#wanted.seen .wStars i.on{animation:wFlash .5s steps(1) infinite}@keyframes wFlash{50%{color:#fff6d8}}#wanted .wMsg{font:700 11.5px/1.2 'DM Sans',Arial,sans-serif;padding:4px 11px;border-radius:20px;background:rgba(21,27,43,.8)}@media (max-width:640px){#wanted{top:64px}#wanted .wStars{font-size:22px}}
 #wanted[hidden]{display:none}
 /* top right: time of day and round buttons */
 #top{position:fixed;top:16px;right:16px;display:flex;gap:8px;z-index:6;align-items:center}
@@ -112,7 +112,7 @@ output{color:var(--ink);font-weight:600}
 #pmMP .mpName{display:grid;gap:4px;font-size:12.5px;color:var(--dim);margin:8px 0 4px}
 #pmMP input{height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);padding:0 10px;font:inherit}
 #mpList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:140px;overflow:auto}
-#mpList li{display:flex;gap:8px;align-items:center;font-size:13px}#mpList i{width:10px;height:10px;border-radius:50%;flex:none}#mpList small{color:var(--dim);margin-left:auto}
+#mpList li{display:flex;gap:8px;align-items:center;font-size:13px}#mpList i{width:10px;height:10px;border-radius:50%;flex:none}#mpList small{color:var(--dim);margin-left:auto}#mpList .mpMeet{padding:3px 8px;font-size:11.5px;margin-left:6px}
 #mpState{margin:4px 0 0;font-size:12px}
 #pmMP .mpNote{margin:6px 0 8px;font-size:12.5px}#pmMP .pmTwo{margin-bottom:8px}
 #pmMP .mpJoin{display:flex;gap:7px;margin:6px 0}#pmMP .mpJoin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
@@ -218,8 +218,8 @@ output{color:var(--ink);font-weight:600}
 <div id="side">
   <section id="inc" class="glass" hidden aria-live="polite"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 21h14M12 3v1M4.2 6.2l.7.7M19.8 6.2l-.7.7"/></svg></div><b id="incT"></b><span id="incM"></span><div class="acts"><button id="incGo">Go</button><button id="incX" aria-label="Dismiss">×</button></div></section>
   <div id="stat">4:48 PM · Normal traffic</div>
-  <div id="wanted" hidden></div>
 </div>
+<div id="wanted" hidden aria-live="polite"><div class="wStars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><div class="wMsg"></div></div>
 <div id="top">
   <div class="seg glass" role="group" aria-label="Time of day"><button id="tDay" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Day</span></button><button id="tDusk" aria-pressed="false" aria-label="Dusk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg></button><button id="tNight" aria-pressed="false" aria-label="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button></div>
   <button id="setBtn" class="rnd glass" aria-label="Settings" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
@@ -257,6 +257,7 @@ output{color:var(--ink);font-weight:600}
     <dt><kbd>E</kbd></dt><dd>Get in a car, board a bus or train, hide in a bush</dd>
     <dt><kbd>V</kbd></dt><dd>First person view</dd>
     <dt><kbd>M</kbd></dt><dd>City map: click anywhere to go there</dd>
+    <dt><kbd>F</kbd> <kbd>R</kbd> <kbd>X</kbd></dt><dd>In a fighter jet: blasters (or click), barrel launcher, flares</dd>
     <dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Release the mouse and pause the game</dd>
     <dt><kbd>C</kbd></dt><dd>Dive when swimming</dd>
     <dt>Doors, stairs</dt><dd>Just walk through doors and up or down stairs</dd>
@@ -1765,7 +1766,7 @@ const HUM=(()=>{const SH='#1d1d1d';
   const foot=mergeGeometries([sph(0.0062,0,-0.0016,0.0046,'#fff',1,8,6,0,Math.PI*0.62,0.95,0.7,1.9),bx(0.0116,0.0026,0.026,0,-0.0032,0.0046,SH,0)]);
   const tank=mergeGeometries([vp(new THREE.CylinderGeometry(0.0095,0.0095,0.055,8).translate(0,0.12,-0.022),'#d9a520',0),bx(0.022,0.01,0.007,0,0.163,0.012,'#14232b',0),bx(0.004,0.03,0.004,0.006,0.148,-0.03,'#222',0)]);
   return{torso,bust,hips,head,hairS,hairL,hairB,hairC,hat,cap,jacket,skirt,bag,tote,duty,mask,arm,fore,hand,loot,leg,shin,foot,tank}})();
-const NPED=520,NCOP=48,NDIV=10,NI=1+NPED+NCOP+NDIV;
+const NPED=520,NCOP=48,NDIV=10,NNET=8,NETI0=1+NPED+NCOP+NDIV,NI=NETI0+NNET;
 const PARTS=[['torso','torso'],['bust','bust'],['hips','hips'],['head','head'],['hairS','hairS'],['hairL','hairL'],['hairB','hairB'],['hairC','hairC'],['hat','hat'],['cap','cap'],['jacket','jacket'],['skirt','skirt'],['bag','bag'],['tote','tote'],['duty','duty'],['mask','mask'],
   ['armL','arm'],['armR','arm'],['foreL','fore'],['foreR','fore'],['handL','hand'],['handR','hand'],['loot','loot'],['legL','leg'],['legR','leg'],['shinL','shin'],['shinR','shin'],['footL','foot'],['footR','foot'],['tank','tank']];
 const PM={};for(const[k,gk]of PARTS){const m=new THREE.InstancedMesh(HUM[gk],pedMat,NI);m.frustumCulled=false;m.castShadow=!['handL','handR','duty','mask','bust','loot','footL','footR'].includes(k);noRay(m);m.setColorAt(0,new THREE.Color('#fff'));m.instanceMatrix.array.fill(0);scene.add(m);PM[k]=m}
@@ -3097,7 +3098,7 @@ function updateBoats(dt,t){if(!berthsDone)fixBerths();
     if(v.cap&&!v.sk&&dP<30&&v.mode!=='player'){const p=crewPed();if(p){Object.assign(p,{vbt:v,state:'onboard',sit:v.def.sit});v.sk=p}}
     else if(v.sk&&(dP>40||!v.cap)){if(v.sk.vbt===v){v.sk.vbt=null;v.sk.on=false;v.sk.sit=0}v.sk=null}
     if(v.sk){const h=helmW(v),p=v.sk;p.x=h[0];p.z=h[2];p.y=h[1]-(v.def.sit?0.0835-0.04:0);p.yaw=v.yaw;p.amp=0;p.sit=v.def.sit;p.drive=v.def.sit}}
-  updateWake(dt);updatePlanes(dt);updateAirport(dt);airCops(dt);updateWrecks(dt)}
+  updateWake(dt);updatePlanes(dt);updateAirport(dt);airCops(dt);fighterArms(dt);updateWrecks(dt)}
 // ---- getting on and off: boats from the shore or the water, ferries at their piers
 function nearVessel(){let best=null,bd=1e9;for(const v of VESSELS){if(v.mode==='player'||!v.g.visible)continue;const dx=PL.x-v.x,dz=PL.z-v.z,fx=Math.sin(v.yaw),fz=Math.cos(v.yaw),a=dx*fx+dz*fz,l=dx*fz-dz*fx;
     if(Math.abs(a)<v.def.L/2+0.3&&Math.abs(l)<v.def.W/2+0.3&&Math.abs(v.v)<0.45){const d=Math.hypot(dx,dz);if(d<bd){bd=d;best=v}}}return best}
@@ -3268,6 +3269,12 @@ function mkFighterGeo(body,acc){const P=[],f=new THREE.CylinderGeometry(0.062,0.
   P.push(vp(new THREE.CylinderGeometry(0.05,0.058,0.1,12).rotateX(Math.PI/2).translate(0,0,-0.62),'#3b3a38'),vp(new THREE.CircleGeometry(0.045,12).rotateY(Math.PI).translate(0,0,-0.671),'#16181b'));
   const cn=new THREE.SphereGeometry(0.05,14,8,0,6.283,0,Math.PI/2);cn.scale(0.85,1.0,3.2);cn.translate(0,0.045,0.42);P.push(vp(cn,'#3c5a6e'));
   for(const[x,z]of[[0,0.56],[-0.1,-0.06],[0.1,-0.06]]){P.push(bx(0.01,0.09,0.01,x,-0.085,z,'#9aa0a6'),vp(new THREE.CylinderGeometry(0.025,0.025,0.018,10).rotateZ(Math.PI/2).translate(x,-0.13,z),'#202225'))}
+  // weapons: a thin launcher tube on a pylon under each wing (it fires exploding barrels) and a blaster barrel each side of the nose
+  for(const sd of[-1,1]){const x=sd*0.29;P.push(bx(0.008,0.03,0.1,x,-0.022,-0.06,'#3a3d42'),
+      vp(new THREE.CylinderGeometry(0.016,0.016,0.46,10).rotateX(Math.PI/2).translate(x,-0.05,-0.04),'#3f4448'),
+      vp(new THREE.CylinderGeometry(0.0175,0.0175,0.03,10).rotateX(Math.PI/2).translate(x,-0.05,0.16),'#c8321f'),
+      vp(new THREE.CircleGeometry(0.013,10).translate(x,-0.05,0.191),'#101112'));
+    P.push(vp(new THREE.CylinderGeometry(0.007,0.007,0.22,6).rotateX(Math.PI/2).translate(sd*0.075,-0.02,0.62),'#2a2d31'))}
   return mergeGeometries(P)}
 const FIGHTERGEOS=[['#8d949b','#6f767d'],['#7c8691','#59616a'],['#a3a7ab','#7d8389']].map(([a,b])=>mkFighterGeo(a,b));
 const LIGHTGEOS=[['#b5122a','#1d4f91'],['#1d4f91','#d9822b'],['#0f7a6b','#2a2a2a'],['#d9822b','#5a2a82']].map(([a,b])=>mkLightGeo(a,b));
@@ -3389,8 +3396,8 @@ function nearAircraft(){let best=null,bd=0.55;for(const a of AIR){if(a.mode==='p
     // the door: forward on the left side (airliners: up the stairs or the jet bridge)
     const dx=a.x+fx*D.door[1]+lx*D.door[0],dz=a.z+fz*D.door[1]+lz*D.door[0],d=Math.hypot(PL.x-dx,PL.z-dz);if(d<bd+(a.kind==='jet'?0.35:0)){bd=d;best=a}}return best}
 function boardPlane(a){const P=PEDS[0];a.mode='player';PL.boat=a;PL.spd=0;PL.vy=0;P.hid=true;lookYaw=0;camYaw=a.yaw+Math.PI;a.thr=0;
-  if(a.owner!=='player'){a.ai=null;a.stolen=true;startWanted('planetheft');WANT.lvl=3}a.owner='player';if(a.hp==null)a.hp=100;
-  toast(`You took the ${a.def.name} · W/S throttle, A/D steer and bank, Space pull up, C nose down · E to get out when stopped`)}
+  if(a.owner!=='player'){a.ai=null;a.stolen=true;startWanted('planetheft');WANT.lvl=Math.max(WANT.lvl,4)}a.owner='player';if(a.hp==null)a.hp=100;
+  toast(`You took the ${a.def.name} · W/S throttle, A/D steer and bank, Space pull up, C nose down · E to get out when stopped`+(a.kind==='fighter'?' · F or click: blasters · R: barrel launcher · X: flares':''))}
 function leavePlane(force){const a=PL.boat;if(!a)return;if(!force&&(!a.gnd||Math.abs(a.v)>0.3))return;const P=PEDS[0],D=a.def,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),lx=fz,lz=-fx;
   PL.boat=null;if(a.mode!=='wreck')a.mode='parked';a.thr=0;P.sit=0;P.drive=0;P.hid=false;$('#spd').hidden=true;
   let x=a.x+fx*D.door[1]+lx*(D.door[0]-0.25),z=a.z+fz*D.door[1]+lz*(D.door[0]-0.25);const sh=findShore(x,z,3);
@@ -3463,9 +3470,10 @@ function acSpawn(kind){const pl=PL.boat,a0=rnd()*6.28;let x=pl.x+Math.sin(a0)*13
   // flashing red and blue beacons (sprites, not lights, so nothing has to recompile)
   u.nl=[-1,1].map(sx=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:sx<0?'#ff3030':'#3a6bff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
     sp.position.set(kind==='heli'?sx*0.12:sx*0.5,kind==='heli'?0.45:0.08,kind==='heli'?0.12:-0.2);sp.scale.setScalar(0.5);noRay(sp);g.add(sp);return sp});
-  ACOP.units.push(u);toast(kind==='heli'?'A police helicopter is coming after you':'Interceptor jets scrambled · they will shoot you down');return u}
+  ACOP.units.push(u);WANT.seenT=simT;WANT.lx=pl.x;WANT.lz=pl.z;// radar picks you up as each unit is sent
+  toast(kind==='heli'?'A police helicopter is coming after you':'Interceptor jets scrambled · they will shoot you down');return u}
 function acFire(u,tx,ty,tz,spread,spd){const dx=tx-u.x,dy=ty-u.y,dz=tz-u.z,L=Math.hypot(dx,dy,dz)||1;const sx=(rnd()-0.5)*spread,sy=(rnd()-0.5)*spread,sz=(rnd()-0.5)*spread;
-  const vx=dx/L+sx,vy=dy/L+sy,vz=dz/L+sz,vl=Math.hypot(vx,vy,vz);ACOP.shots.push({x:u.x+dx/L*0.6,y:u.y+0.15+dy/L*0.6,z:u.z+dz/L*0.6,vx:vx/vl*spd,vy:vy/vl*spd,vz:vz/vl*spd,t:0,dmg:u.kind==='heli'?2.2:4});
+  const vx=dx/L+sx,vy=dy/L+sy,vz=dz/L+sz,vl=Math.hypot(vx,vy,vz);ACOP.shots.push({x:u.x+dx/L*0.6,y:u.y+0.15+dy/L*0.6,z:u.z+dz/L*0.6,vx:vx/vl*spd,vy:vy/vl*spd,vz:vz/vl*spd,t:0,dmg:u.kind==='heli'?2.2:3});
   acGunSnd(Math.hypot(u.x-camera.position.x,u.z-camera.position.z))}
 function acHurt(a,d){if(a.dying||a.mode!=='player')return;a.hp=Math.max(0,(a.hp??100)-d*(a.kind==='jet'?0.55:1));
   if(a.hp<=0){a.dying=true;a.spin=rnd()<0.5?-1:1;toast('You were shot down · the plane is going down')}}
@@ -3473,8 +3481,8 @@ function airCops(dt){ACOP.t+=dt;const a=PL.boat&&PL.boat.air?PL.boat:null,inc=WA
   ACOP.warn=Math.max(0,ACOP.warn-dt);
   // calling in units while you fly a stolen plane
   if(hot&&flying){ACOP.spawnT+=dt;const nh=ACOP.units.filter(u=>u.kind==='heli'&&!u.leave).length,nj=ACOP.units.filter(u=>u.kind==='jet'&&!u.leave).length;
-    if(ACOP.spawnT>5&&nh<1)acSpawn('heli');if(ACOP.spawnT>18&&WANT.lvl>=3&&nj<2&&ACOP.t-(ACOP.jT||-99)>8){acSpawn('jet');ACOP.jT=ACOP.t}}
-  else if(!hot)ACOP.spawnT=0;
+    if(ACOP.spawnT>5&&nh<1)acSpawn('heli');if(ACOP.spawnT>8&&WANT.lvl>=3&&nj<2&&ACOP.t-(ACOP.jT??-99)>22&&(ACOP.jT==null||simT-WANT.seenT<6)){acSpawn('jet');ACOP.jT=ACOP.t}}
+  else if(!hot){ACOP.spawnT=0;ACOP.jT=null}
   const tx=a?a.x:PL.x,ty=a?a.y:PL.y,tz=a?a.z:PL.z,tv=a?a.v:0,tfx=a?Math.sin(a.yaw)*Math.cos(a.pitch):0,tfz=a?Math.cos(a.yaw)*Math.cos(a.pitch):0,tfy=a?Math.sin(a.pitch):0;
   for(let i=ACOP.units.length-1;i>=0;i--){const u=ACOP.units[i];if(!hot&&!u.leave)u.leave=0.01;
     let gx,gy,gz;const d=Math.hypot(tx-u.x,ty-u.y,tz-u.z);
@@ -3490,21 +3498,24 @@ function airCops(dt){ACOP.t+=dt;const a=PL.boat&&PL.boat.air?PL.boat:null,inc=WA
       const mx=gx-u.x,mz=gz-u.z,ml=Math.max(1e-3,Math.hypot(mx,mz)),st=Math.min(ml,u.v*dt);u.x+=mx/ml*st;u.z+=mz/ml*st;u.y+=clamp(gy-u.y,-4,4)*dt;
       u.pitch=lerp(u.pitch,clamp(u.v/40,0,0.22),Math.min(1,dt*2));u.roll=lerp(u.roll,-clamp(dy,-0.5,0.5)*0.4,Math.min(1,dt*2));u.rot.rotation.y+=dt*28;u.trot.rotation.x+=dt*40;
       }
-    else{const sp=flying&&!u.leave?clamp(tv*1.12+2,14,34):18;u.v=lerp(u.v,sp,Math.min(1,dt*0.6));u.yaw+=clamp(dy,-1,1)*dt*1.35;u.pitch=lerp(u.pitch,clamp(wp,-0.5,0.5),Math.min(1,dt*1.5));u.roll=lerp(u.roll,-clamp(dy*1.6,-1.1,1.1),Math.min(1,dt*3));
+    else{const sp=flying&&!u.leave?clamp(tv*0.96+0.4,12,29):18;u.v=lerp(u.v,sp,Math.min(1,dt*0.5));u.yaw+=clamp(dy,-1,1)*dt*0.75;u.pitch=lerp(u.pitch,clamp(wp,-0.5,0.5),Math.min(1,dt*1.5));u.roll=lerp(u.roll,-clamp(dy*1.6,-1.1,1.1),Math.min(1,dt*3));
       u.x+=Math.sin(u.yaw)*Math.cos(u.pitch)*u.v*dt;u.z+=Math.cos(u.yaw)*Math.cos(u.pitch)*u.v*dt;u.y+=Math.sin(u.pitch)*u.v*dt;}
     {const ph=(ACOP.t*2.5+i*0.3)%1;u.nl[0].visible=ph<0.5;u.nl[1].visible=ph>=0.5}
     // stay clear of the ground, the water and the rooftops
     {const g0=Math.max(0,hAt(u.x,u.z)),b=bldAtXZ(u.x,u.z),floor=Math.max(g0+3,b>=0?BTop[b]+2:0);if(u.y<floor)u.y=lerp(u.y,floor,Math.min(1,dt*4))}
     u.g.position.set(u.x,u.y,u.z);u.g.rotation.set(-u.pitch,u.yaw,-u.roll,'YXZ');
-    if(!u.leave&&d<80)WANT.seenT=simT,WANT.lx=tx,WANT.lz=tz;
+    if(!u.leave){const ahead=(Math.sin(u.yaw)*(tx-u.x)+Math.cos(u.yaw)*(tz-u.z))/Math.max(1e-3,d),agl=a?a.y-Math.max(0,hAt(a.x,a.z)):9;
+      if(d<(agl>5?(u.kind==='heli'?26:18):9)||(d<(u.kind==='jet'?95:65)&&ahead>0.6&&agl>5))WANT.seenT=simT,WANT.lx=tx,WANT.lz=tz;
+      // an interceptor that has fallen far behind gives up
+      if(u.kind==='jet'&&(d>170&&simT-WANT.seenT>4||simT-WANT.seenT>10)){u.leave=0.01;toast('An interceptor lost you and turned back')}}
     // shooting
     if(u.leave||!flying||!a)continue;
     const ex=(tx-u.x)/d,ey=(ty-u.y)/d,ez=(tz-u.z)/d,fx=Math.sin(u.yaw)*Math.cos(u.pitch),fy=Math.sin(u.pitch),fz=Math.cos(u.yaw)*Math.cos(u.pitch),aim=fx*ex+fy*ey+fz*ez;
     u.gunT-=dt;
     if(u.kind==='heli'){if(d<38&&u.gunT<=0){u.burst=7;u.gunT=2.2+rnd()*1.5}}
-    else if(d<55&&d>8&&aim>0.97&&u.gunT<=0&&!(u.brk>0)){u.burst=10;u.gunT=1.6+rnd()}
+    else if(d<50&&d>8&&aim>0.985&&u.gunT<=0&&!(u.brk>0)){u.burst=8;u.gunT=2+rnd()*1.2}
     if(u.burst>0&&ACOP.t-(u.lastShot||0)>0.08){u.burst--;u.lastShot=ACOP.t;const lead=d/70;acFire(u,tx+tfx*tv*lead,ty+tfy*tv*lead,tz+tfz*tv*lead,u.kind==='heli'?0.09:0.04,70)}
-    if(u.kind==='jet'){u.misT-=dt;if(u.misT<=0&&d>18&&d<140&&aim>0.8){u.misT=9+rnd()*5;const m=new THREE.Mesh(MISGEO,vcMat);noRay(m);scene.add(m);
+    if(u.kind==='jet'){u.misT-=dt;if(u.misT<=0&&d>18&&d<110&&aim>0.85&&ty-Math.max(0,hAt(tx,tz))>5){u.misT=11+rnd()*6;const m=new THREE.Mesh(MISGEO,vcMat);noRay(m);scene.add(m);
       ACOP.missiles.push({g:m,x:u.x,y:u.y-0.1,z:u.z,yaw:u.yaw,pitch:u.pitch,v:u.v+6,t:0});toast('Missile launched at you · turn hard to shake it off')}}}
   // tracer rounds
   let n=0;for(let i=ACOP.shots.length-1;i>=0;i--){const b=ACOP.shots[i];const px=b.x,py=b.y,pz=b.z;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.t+=dt;let gone=b.t>1.4||b.y<Math.max(0,hAt(b.x,b.z));
@@ -3516,11 +3527,15 @@ function airCops(dt){ACOP.t+=dt;const a=PL.boat&&PL.boat.air?PL.boat:null,inc=WA
     if(n<160&&Math.hypot(b.x-camera.position.x,b.y-camera.position.y,b.z-camera.position.z)>2){_ao.position.set(b.x,b.y,b.z);_ao.lookAt(b.x+b.vx,b.y+b.vy,b.z+b.vz);_ao.updateMatrix();SHOTM.setMatrixAt(n++,_ao.matrix)}}
   SHOTM.count=n;SHOTM.instanceMatrix.needsUpdate=true;
   // missiles: home on the plane with a limited turn rate, so a hard turn at speed makes them overshoot
-  for(let i=ACOP.missiles.length-1;i>=0;i--){const m=ACOP.missiles[i];m.t+=dt;m.v=Math.min(42,m.v+dt*18);let boom=m.t>9;
-    if(a&&!a.dying&&m.t>0.4){const wy=Math.atan2(a.x-m.x,a.z-m.z),wp=Math.atan2(a.y-m.y,Math.hypot(a.x-m.x,a.z-m.z));m.yaw+=clamp(wrapA(wy-m.yaw),-1,1)*dt*1.25;m.pitch+=clamp(wp-m.pitch,-1,1)*dt*1.25;ACOP.warn=0.5}
+  for(let i=ACOP.missiles.length-1;i>=0;i--){const m=ACOP.missiles[i];m.t+=dt;m.v=Math.min(40,m.v+dt*16);let boom=m.t>7;
+    if(m.fl&&m.fl.t>=m.fl.life)m.fl=null;
+    if(!m.fl)for(const f of FLARES){if(f.t<f.life&&Math.hypot(f.x-m.x,f.y-m.y,f.z-m.z)<70&&!f.tried.has(m)){f.tried.add(m);if(rnd()<0.85){m.fl=f;break}}}
+    const T=m.fl||(a&&!a.dying?a:null);
+    if(T&&m.t>0.4){const wy=Math.atan2(T.x-m.x,T.z-m.z),wp=Math.atan2(T.y-m.y,Math.hypot(T.x-m.x,T.z-m.z));m.yaw+=clamp(wrapA(wy-m.yaw),-1,1)*dt*1.0;m.pitch+=clamp(wp-m.pitch,-1,1)*dt*1.0;if(!m.fl)ACOP.warn=0.5}
+    if(m.fl&&Math.hypot(m.x-m.fl.x,m.y-m.fl.y,m.z-m.fl.z)<0.8)boom=true;
     const ox=m.x,oy=m.y,oz=m.z;m.x+=Math.sin(m.yaw)*Math.cos(m.pitch)*m.v*dt;m.z+=Math.cos(m.yaw)*Math.cos(m.pitch)*m.v*dt;m.y+=Math.sin(m.pitch)*m.v*dt;
     if(frameNo%2===0)acPuff(ox,oy,oz,'#d9d6cf',0.45,1.6,0.05);
-    if(a&&!a.dying&&Math.hypot(m.x-a.x,m.y-a.y,m.z-a.z)<a.def.W*0.6+0.4){acHurt(a,a.kind==='fighter'?60:a.kind==='jet'?70:100);boom=true}
+    if(!m.fl&&a&&!a.dying&&Math.hypot(m.x-a.x,m.y-a.y,m.z-a.z)<a.def.W*0.6+0.4){acHurt(a,a.kind==='fighter'?60:a.kind==='jet'?70:100);boom=true}
     if(m.y<Math.max(0,hAt(m.x,m.z))){boom=true}else{const bb=bldAtXZ(m.x,m.z);if(bb>=0&&m.y<BTop[bb])boom=true}
     if(boom){acBoom(m.x,m.y,m.z,true);scene.remove(m.g);ACOP.missiles.splice(i,1);continue}
     m.g.position.set(m.x,m.y,m.z);m.g.rotation.set(-m.pitch,m.yaw,0,'YXZ')}
@@ -3529,6 +3544,54 @@ function airCops(dt){ACOP.t+=dt;const a=PL.boat&&PL.boat.air?PL.boat:null,inc=WA
   for(const p of ACOP.puffs){if(p.t>=p.life){p.s.visible=false;continue}p.t+=dt;const k=p.t/p.life;p.y+=p.vy*dt;p.s.position.set(p.x,p.y,p.z);const sc=p.size*(0.5+k*1.2);p.s.scale.set(sc,sc,sc);p.s.material.opacity=(1-k)*0.8}
   // the police aircraft leave once the chase is over
   if(!a&&!hot)ACOP.warn=0}
+// =============== a stolen fighter's weapons: F or the left mouse button fires the blasters, R launches an exploding barrel
+// from the tubes under the wings (it steers a little towards police aircraft ahead), X drops flares that pull missiles away
+const FLARES=[],BOLTS=[],BARRELS=[],JETW={gunT:0,side:1,barT:0,flT:0,mouse:false};
+const BOLTM=new THREE.InstancedMesh(new THREE.BoxGeometry(0.022,0.022,0.55),new THREE.MeshBasicMaterial({color:'#8dff6e',fog:false}),120);BOLTM.count=0;BOLTM.frustumCulled=false;noRay(BOLTM);scene.add(BOLTM);
+const BARRELGEO=mergeGeometries([vp(new THREE.CylinderGeometry(0.04,0.04,0.1,12),'#c8321f'),vp(new THREE.CylinderGeometry(0.0415,0.0415,0.012,12).translate(0,0.028,0),'#f0d23a'),
+  vp(new THREE.CylinderGeometry(0.0415,0.0415,0.012,12).translate(0,-0.028,0),'#f0d23a'),vp(new THREE.CylinderGeometry(0.03,0.03,0.004,10).translate(0,0.051,0),'#8f2417')]);
+addEventListener('pointerdown',e=>{if(e.button===0)JETW.mouse=true});addEventListener('pointerup',e=>{if(e.button===0)JETW.mouse=false});addEventListener('blur',()=>{JETW.mouse=false});
+function pewSnd(){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(260,t+0.11);
+  g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g).connect(AOUT());o.start(t);o.stop(t+0.13)}
+function armedJet(){const a=PL.boat;return a&&a.air&&a.kind==='fighter'&&a.mode==='player'&&!a.gnd&&!a.dying&&!mapOpen&&!GP.on?a:null}
+function useX(){const a=armedJet();if(!a)return;if(JETW.flT>0){toast('Flares reloading');return}JETW.flT=3.5;
+  const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
+  for(let k=0;k<6;k++){const sd=k%2?1:-1,sp=0.6+rnd()*0.8;FLARES.push({x:a.x-fx*0.4,y:a.y-0.05,z:a.z-fz*0.4,vx:fx*a.v*0.55+rx*sd*sp*3,vy:-0.4-rnd()*1.2,vz:fz*a.v*0.55+rz*sd*sp*3,t:-k*0.07,life:3.4,tried:new Set()})}
+  ACOP.warn=0;toast('Flares away')}
+function armHitUnit(x,y,z,r,dmg){for(let i=ACOP.units.length-1;i>=0;i--){const u=ACOP.units[i];if(Math.hypot(u.x-x,u.y-y,u.z-z)<r+(u.kind==='heli'?0.55:0.7)){u.hp-=dmg;WANT.seenT=simT;
+    if(u.hp<=0){acBoom(u.x,u.y,u.z,true);scene.remove(u.g);ACOP.units.splice(i,1);ACOP.jT=ACOP.t+12;ACOP.spawnT=Math.min(ACOP.spawnT,0);
+      toast(u.kind==='heli'?'Police helicopter shot down':'Interceptor shot down');WANT.lvl=5}else acPuff(x,y,z,'#ffb347',0.35,0.2,0);return true}}return false}
+function barrelBoom(x,y,z){acBoom(x,y,z,true);armHitUnit(x,y,z,1.6,80);
+  // on the ground the blast knocks people over
+  if(y-Math.max(0,hAt(x,z))<2)for(const c of PEDS){if(!c.on||c===PEDS[0]||c.x==null)continue;const d=Math.hypot(c.x-x,c.z-z);if(d<1.2){knockDown(c,(c.x-x)/(d||1),(c.z-z)/(d||1),5);if(c.role==='cop'||rnd()<0.5)WANT.seenT=simT}}}
+function fighterArms(dt){const a=armedJet();JETW.gunT-=dt;JETW.barT-=dt;JETW.flT=Math.max(0,JETW.flT-dt);
+  if(a){const fx=Math.sin(a.yaw)*Math.cos(a.pitch),fy=Math.sin(a.pitch),fz=Math.cos(a.yaw)*Math.cos(a.pitch),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
+    if((keys.KeyF||(JETW.mouse&&PLK))&&JETW.gunT<=0){JETW.gunT=0.09;JETW.side=-JETW.side;const sp=a.v+80;
+      BOLTS.push({x:a.x+fx*0.7+rx*JETW.side*0.075,y:a.y-0.02+fy*0.7,z:a.z+fz*0.7+rz*JETW.side*0.075,vx:fx*sp,vy:fy*sp,vz:fz*sp,t:0});pewSnd()}
+    if(keys.KeyR&&JETW.barT<=0){JETW.barT=1.1;JETW.side=-JETW.side;const g=new THREE.Mesh(BARRELGEO,vcMat);noRay(g);scene.add(g);
+      BARRELS.push({g,x:a.x+rx*JETW.side*0.29,y:a.y-0.06,z:a.z+rz*JETW.side*0.29,yaw:a.yaw,pitch:a.pitch,v:a.v+14,t:0,sx:rnd()*6-3,sy:rnd()*6-3});
+      acPuff(a.x+rx*JETW.side*0.29,a.y-0.06,a.z+rz*JETW.side*0.29,'#d9d6cf',0.5,0.6,0)}}
+  // blaster bolts
+  let n=0;for(let i=BOLTS.length-1;i>=0;i--){const b=BOLTS[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.t+=dt;let gone=b.t>1.3;
+    if(!gone&&armHitUnit(b.x,b.y,b.z,0.2,7))gone=true;
+    if(!gone){const g=Math.max(0,hAt(b.x,b.z)),bb=bldAtXZ(b.x,b.z);if(b.y<g||(bb>=0&&b.y<BTop[bb])){acPuff(b.x,Math.max(b.y,g),b.z,'#8dff6e',0.3,0.25,0);gone=true}}
+    if(gone){BOLTS.splice(i,1);continue}
+    if(n<120){_ao.position.set(b.x,b.y,b.z);_ao.lookAt(b.x+b.vx,b.y+b.vy,b.z+b.vz);_ao.updateMatrix();BOLTM.setMatrixAt(n++,_ao.matrix)}}
+  BOLTM.count=n;BOLTM.instanceMatrix.needsUpdate=true;
+  // exploding barrels: fly straight, steer gently at a police aircraft in front, burst on contact or after 5 s
+  for(let i=BARRELS.length-1;i>=0;i--){const b=BARRELS[i];b.t+=dt;let boom=b.t>5;
+    let tg=null,bd=60;for(const u of ACOP.units){const dx=u.x-b.x,dy=u.y-b.y,dz=u.z-b.z,d=Math.hypot(dx,dy,dz),ah=(dx*Math.sin(b.yaw)*Math.cos(b.pitch)+dy*Math.sin(b.pitch)+dz*Math.cos(b.yaw)*Math.cos(b.pitch))/(d||1);if(d<bd&&ah>0.8){bd=d;tg=u}}
+    if(tg&&b.t>0.25){b.yaw+=clamp(wrapA(Math.atan2(tg.x-b.x,tg.z-b.z)-b.yaw),-1,1)*dt*0.9;b.pitch+=clamp(Math.atan2(tg.y-b.y,Math.hypot(tg.x-b.x,tg.z-b.z))-b.pitch,-1,1)*dt*0.9}
+    b.x+=Math.sin(b.yaw)*Math.cos(b.pitch)*b.v*dt;b.z+=Math.cos(b.yaw)*Math.cos(b.pitch)*b.v*dt;b.y+=Math.sin(b.pitch)*b.v*dt-dt*0.4*b.t;
+    if(frameNo%2===0)acPuff(b.x,b.y,b.z,'#cfcac0',0.35,1.1,0.05);
+    for(const u of ACOP.units)if(Math.hypot(u.x-b.x,u.y-b.y,u.z-b.z)<(u.kind==='heli'?0.9:1.0))boom=true;
+    {const g=Math.max(0,hAt(b.x,b.z)),bb=bldAtXZ(b.x,b.z);if(b.y<g||(bb>=0&&b.y<BTop[bb]))boom=true}
+    if(boom){barrelBoom(b.x,b.y,b.z);scene.remove(b.g);BARRELS.splice(i,1);continue}
+    b.g.position.set(b.x,b.y,b.z);b.g.rotation.set(b.t*b.sx,b.yaw,b.t*b.sy)}
+  // flares: bright, falling, a short smoky trail
+  for(let i=FLARES.length-1;i>=0;i--){const f=FLARES[i];f.t+=dt;if(f.t<0)continue;if(f.t>=f.life){FLARES.splice(i,1);continue}
+    f.vx*=1-dt*0.8;f.vz*=1-dt*0.8;f.vy-=dt*0.6;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;
+    acPuff(f.x,f.y,f.z,'#ffb347',0.55,0.12,0);if(frameNo%3===0)acPuff(f.x,f.y,f.z,'#d9d6cf',0.4,1.4,0.05)}}
 // =============== airline traffic at OAK: jets board at their gates, push back, taxi on the mapped taxiways, take off from runway 30,
 // fly away and come back to land; you can ride one as a passenger on a sightseeing loop over the bay
 const TXG=(()=>{const N=[],adj=[],key=new Map();const id=(x,z)=>{const k=Math.round(x*4)+','+Math.round(z*4);let i=key.get(k);if(i===undefined){i=N.length;N.push([x,z]);adj.push([]);key.set(k,i)}return i};
@@ -3917,7 +3980,7 @@ function teleportTo(x,z){
   PL.x=best[0];PL.z=best[1];PL.vy=0;PL.gnd=true;PL.swim=false;PL.y=surfAt(PL.x,PL.z,hAt(PL.x,PL.z)+0.1);PL.yaw=Math.atan2(best[2],best[3]);camYaw=PL.yaw+Math.PI;
   $('#card').hidden=true;bigMap(false);return true}
 const keys={};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(!keys[e.code]){if(e.code==='KeyE')useE();if(e.code==='KeyR')useR();if(e.code==='KeyF')punch();if(e.code==='KeyV'){setFP(!FP);if(INT.inn)fpWas=null}}if(FP&&(e.code==='PageUp'||e.code==='PageDown')){FPP=clamp(FPP+(e.code==='PageUp'?0.12:-0.12),-1.2,1.2);e.preventDefault()}keys[e.code]=true;if(e.code==='KeyM')bigMap(!mapOpen);if(e.code==='Escape'&&mapOpen)bigMap(false);if((e.target===document.body||e.target===canvas)&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(!keys[e.code]){if(e.code==='KeyE')useE();if(e.code==='KeyR')useR();if(e.code==='KeyX')useX();if(e.code==='KeyF')punch();if(e.code==='KeyV'){setFP(!FP);if(INT.inn)fpWas=null}}if(FP&&(e.code==='PageUp'||e.code==='PageDown')){FPP=clamp(FPP+(e.code==='PageUp'?0.12:-0.12),-1.2,1.2);e.preventDefault()}keys[e.code]=true;if(e.code==='KeyM')bigMap(!mapOpen);if(e.code==='Escape'&&mapOpen)bigMap(false);if((e.target===document.body||e.target===canvas)&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(FP){FPP=clamp(FPP-Math.sign(e.deltaY)*0.08,-1.2,1.2);return}camDist=clamp(camDist*(e.deltaY>0?1.12:1/1.12),0.25,2.4)},{passive:false});
@@ -4550,12 +4613,12 @@ function nearEdge(x,z){let best=null,bd=1e9;for(let r=1;r<=6&&!best;r+=2){const 
       for(let q=SGS[c];q<SGS[c+1];q++){const w=SGD[2*q],k=SGD[2*q+1];if(RFL[w]&6)continue;const S=WS[w],d=Math.hypot(S[k*6]-x,S[k*6+2]-z);if(d<bd){const e=edgeAt(w,S[k*6+3]);if(e){bd=d;best={e,s:S[k*6+3],w}}}}}}return best}
 // out on the water: the nearest street on the shore
 function nearEdgeFar(x,z){for(const r of[8,16,30,50])for(let a=0;a<6.28;a+=0.5){const e=nearEdge(x+Math.sin(a)*r,z+Math.cos(a)*r);if(e)return e}return null}
-function startWanted(reason='assault'){const pl=PL;WANT.lx=pl.x;WANT.lz=pl.z;WANT.seenT=simT;WANT.lvl=Math.min(3,WANT.lvl+1);
+function startWanted(reason='assault'){const pl=PL;WANT.lx=pl.x;WANT.lz=pl.z;WANT.seenT=simT;WANT.lvl=Math.min(5,WANT.lvl+1);
   const ne=nearEdge(pl.x,pl.z)||nearEdgeFar(pl.x,pl.z);if(!ne)return;const sts=stationsBy(pl.x,pl.z);if(!sts.length)return;const e=ne.e;
   let inc=WANT.inc;const fresh=!inc||inc.done;
   if(fresh){inc={kind:'ped',type:reason,ped:PEDS[0],player:true,units:[],t:0,stage:'enroute',x:pl.x,z:pl.z,street:meta.names[RNM[ne.w]]||'a local street',at:(aeroPaved(pl.x,pl.z)||(PL.boat&&PL.boat.air&&PL.boat.gnd&&Math.hypot(pl.x-OAK.a[0],pl.z-OAK.a[1])<400))?'at Oakland International Airport':null,sev:2};WANT.inc=inc;INC.push(inc)}
   else inc.type=reason;
-  const nU=fresh?(reason==='trespass'?1:reason==='planetheft'?4:2):1;for(let k=0;k<nU;k++){const dir=k%2?-1:1,goal=clamp(ne.s+(k%2?0.5:-0.5),e.s0+0.05,e.s1-0.05);dispatch(inc,sts[Math.min(k+inc.units.length,sts.length-1)],e,dir,goal,2)}
+  const nU=fresh?(reason==='trespass'?1:reason==='planetheft'?4:2):WANT.lvl>=4?2:1;for(let k=0;k<nU;k++){const dir=k%2?-1:1,goal=clamp(ne.s+(k%2?0.5:-0.5),e.s0+0.05,e.s1-0.05);dispatch(inc,sts[Math.min(k+inc.units.length,sts.length-1)],e,dir,goal,2)}
   if(!inc.units.length){INC.splice(INC.indexOf(inc),1);WANT.inc=null;return}
   showIncident(inc);toast(fresh?WTOAST[reason]||WTOAST.assault:'More police are on the way')}
 // can officer c see you?
@@ -4570,16 +4633,18 @@ function chaseRoute(u){const ne=nearEdge(PL.x,PL.z);if(!ne||!u.path||!u.path[u.p
   const n=d>0?e.n1:e.n0,te=ne.e,p=route(n,te.n0);if(!p)return;u.path=[[e,d],...p.map(([eid,dd])=>[EDGES[eid],dd]),[te,1]];u.pi=0;u.goalS=clamp(ne.s,te.s0+0.02,te.s1-0.02);u.stage='enroute';u.em=true}
 let bustT=0;
 function updateWanted(dt){const inc=WANT.inc;if(!inc){$('#wanted').hidden=true;return}
-  if(inc.done){if(inc.units.every(u=>u.stage!=='parked'&&u.stage!=='enroute')){WANT.inc=null;WANT.lvl=0}$('#wanted').hidden=true;return}
+  if(inc.done){if(inc.units.every(u=>u.stage!=='parked'&&u.stage!=='enroute')){WANT.inc=null;WANT.lvl=0}wantedHUD(0);return}
   if(frameNo%6===0){for(const c of PEDS){if(c.role!=='cop'||!c.on||c.unit?.inc!==inc||c.state==='down')continue;if(copSees(c)){WANT.seenT=simT;WANT.lx=PL.x;WANT.lz=PL.z;break}}
     if(PL.car)for(const u of inc.units){if(u.stage==='enroute'||u.stage==='parked'){const d=Math.hypot(u.g.position.x-PL.x,u.g.position.z-PL.z);if(d<4.5&&losClear(u.g.position.x,u.g.position.z,PL.x,PL.z)){WANT.seenT=simT;WANT.lx=PL.x;WANT.lz=PL.z}}}}
   // in a car: the units follow you; stopped next to one, you are busted
   if(PL.car&&frameNo%90===0)for(const u of inc.units){if(u.stage==='enroute'||(u.stage==='parked'&&u.officers.every(o=>!o.on))){u.officers=[];chaseRoute(u)}}
   if(PL.car){let close=false;for(const u of inc.units)if((u.stage==='enroute'||u.stage==='parked')&&Math.hypot(u.g.position.x-PL.x,u.g.position.z-PL.z)<0.8)close=true;
     bustT=close&&Math.abs(PL.car.v)<0.35?bustT+dt:0;if(bustT>(PL.car.dead?0.6:1.2)){bustT=0;toast('Officers dragged you out of the car');arrestPlayer(null);return}}
-  const lost=simT-WANT.seenT,arrived=inc.units.some(u=>u.stage==='parked')||ACOP.units.length>0;
-  if(arrived&&lost>50){inc.done=true;inc.result='The suspect got away';toast('The police lost you');$('#wanted').hidden=true;return}
-  $('#wanted').hidden=false;$('#wanted').textContent=lost<1.5?'★'.repeat(WANT.lvl)+'  Police can see you':PL.bush?'★'.repeat(WANT.lvl)+'  Hidden · police searching '+Math.max(0,Math.ceil(50-lost))+' s':'★'.repeat(WANT.lvl)+'  Police searching · '+Math.max(0,Math.ceil(50-lost))+' s'}
+  const lost=simT-WANT.seenT,arrived=inc.units.some(u=>u.stage==='parked')||ACOP.units.length>0,LOSE=PL.boat&&PL.boat.air&&!PL.boat.gnd?10+WANT.lvl:25+WANT.lvl*7;
+  if(arrived&&lost>LOSE){inc.done=true;inc.result='The suspect got away';toast('The police lost you');wantedHUD(0);return}
+  const left=Math.max(0,Math.ceil(LOSE-lost));wantedHUD(WANT.lvl,lost<1.5?'Police can see you':PL.bush?'Hidden · police searching '+left+' s':'Police searching · '+left+' s',lost<1.5)}
+// the stars at the top of the screen: five places, the earned ones in gold, flashing while the police can see you
+function wantedHUD(lvl,msg,seen){const w=$('#wanted');if(!lvl){w.hidden=true;return}w.hidden=false;w.classList.toggle('seen',!!seen);const st=w.firstChild.children;for(let i=0;i<5;i++)st[i].classList.toggle('on',i<lvl);if(w.lastChild.textContent!==msg)w.lastChild.textContent=msg;w.setAttribute('aria-label',lvl+' of 5 stars · '+msg)}
 // officers hunting you on foot: run at you while they can see you, otherwise sweep the area where you were last seen
 function huntStep(c,inc,dt){const pl=PL;if(PL.cuffT>0||PL.ko>0){c.amp=0;return}
   if(PL.boat||PL.fer||PL.swim){c.amp=0;turnTo(c,Math.atan2(pl.x-c.x,pl.z-c.z),dt);return}
@@ -4610,39 +4675,85 @@ async function netClaude(name){if(!window.claude||typeof window.claude.use!=='fu
   const r=await mpTimeout(window.claude.use('room'),8000);if(!r)return null;const nr=await mpTimeout(r.join(name),10000);if(!nr)return null;
   return{kind:'claude',send:st=>{nr.presence({sf:st}).catch(()=>{})},leave:()=>{nr.leave().catch(()=>{})},
     list:()=>nr.peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>({peer:p.peer,sf:p.presence&&p.presence.sf,guest:!!p.guest,updatedAt:p.updatedAt}))}}
-// anywhere else: direct peer-to-peer (Trystero over public Nostr relays for the introductions; a private game's code also encrypts them)
-// A hosted copy (Vercel, say) can add relay (TURN) servers for school or office networks that block direct connections:
-// mp-config.json beside index.html, e.g. {"iceServers":[{"urls":"turn:turn.example.com:443?transport=tcp","username":"...","credential":"..."}]}
-let MPCFG=null;
-async function mpConfig(){if(MPCFG)return MPCFG;MPCFG={};if(!/^https?:$/.test(location.protocol))return MPCFG;
-  try{const r=await fetch('mp-config.json',{cache:'no-cache'});if(r.ok){const j=await r.json(),ok=x=>x&&typeof x==='object'&&(typeof x.urls==='string'||Array.isArray(x.urls));
-    const ice=Array.isArray(j.iceServers)?j.iceServers.filter(ok).slice(0,8):[];if(ice.length)MPCFG.rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},...ice]}}}catch(e){}return MPCFG}
-async function netP2P(name,pw){let T;try{T=await import('https://cdn.jsdelivr.net/npm/trystero@0.21.8/+esm')}catch(e){return null}
-  const cfg=Object.assign({appId:'sf-explorer-city-v1'},pw?{password:pw}:{},await mpConfig());
-  const r=T.joinRoom(cfg,name),[send,get]=r.makeAction('st'),peers=new Map();let last=null;
-  get((d,id)=>{const o=peers.get(id),k=JSON.stringify(d);if(!o||o.k!==k)peers.set(id,{peer:id,sf:d,k,updatedAt:Date.now(),seen:Date.now()});else o.seen=Date.now()});
-  r.onPeerLeave(id=>peers.delete(id));r.onPeerJoin(id=>{if(last)send(last,id)});
-  return{kind:'p2p',send:st=>{last=st;send(st)},leave:()=>{try{r.leave()}catch(e){}},
-    list:()=>{const now=Date.now();for(const[k,p]of peers)if(now-p.seen>60000)peers.delete(k);return[...peers.values()]}}}
+// anywhere else (a website such as Vercel, or the file on disk): through public relays on the internet. Every update goes out two ways at once
+// and the first copy to arrive wins: MQTT brokers (quick) and Nostr relays (port 443, so they get through school and office networks that
+// block other ports). Nothing connects player to player, so no network can block it the way it blocks direct links.
+// A private game's code names its channel and encrypts everything on it (AES-GCM): the relays and anyone without the code see only noise.
+const MQB=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
+const NOSR=['wss://relay.damus.io','wss://offchain.pub','wss://nos.lol','wss://nostr.mom'];
+const _te=new TextEncoder(),_td=new TextDecoder();
+const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64e=u=>{let t='';for(const c of u)t+=String.fromCharCode(c);return btoa(t)},b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+// a small MQTT 3.1.1 client over a WebSocket: connect, subscribe, publish at QoS 0, keep alive, reconnect
+function mqttSock(url,topic,onMsg,onUp){const S={kind:'mq',up:false,dead:false};const str=t=>{const b=_te.encode(t);return[b.length>>8,b.length&255,...b]};
+  const pkt=(t,body)=>{const h=[t];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;h.push(d)}while(n>0);const o=new Uint8Array(h.length+body.length);o.set(h);o.set(body,h.length);return o};
+  let ws=null,buf=new Uint8Array(0),ping=null,retry=2000;
+  const later=()=>{if(!S.dead){setTimeout(open,retry);retry=Math.min(30000,retry*2)}};
+  function open(){if(S.dead)return;try{ws=new WebSocket(url,'mqtt')}catch(e){return later()}ws.binaryType='arraybuffer';buf=new Uint8Array(0);
+    ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('sfx'+hexOf(crypto.getRandomValues(new Uint8Array(8))))]));
+    ws.onmessage=e=>{const a=new Uint8Array(e.data),nb=new Uint8Array(buf.length+a.length);nb.set(buf);nb.set(a,buf.length);buf=nb;
+      for(;;){if(buf.length<2)return;let n=0,m=1,k=1,d;do{if(k>=buf.length)return;d=buf[k++];n+=(d&127)*m;m*=128}while((d&128)&&k<5);if(buf.length<k+n)return;
+        const t=buf[0]>>4,body=buf.slice(k,k+n);buf=buf.slice(k+n);
+        if(t===2){if(body[1]!==0){ws.close();return}ws.send(pkt(0x82,[0,1,...str(topic),0]))}
+        else if(t===9){S.up=true;retry=2000;clearInterval(ping);ping=setInterval(()=>{try{ws.send(new Uint8Array([0xc0,0]))}catch(e){}},25000);onUp()}
+        else if(t===3&&body.length>=2){const tl=(body[0]<<8)|body[1];if(body.length-2-tl<=4000)onMsg(_td.decode(body.subarray(2+tl)))}}};
+    ws.onclose=()=>{S.up=false;clearInterval(ping);later()};ws.onerror=()=>{}}
+  S.send=u8=>{if(S.up&&ws&&ws.readyState===1)ws.send(pkt(0x30,[...str(topic),...u8]))};
+  S.close=()=>{S.dead=true;S.up=false;clearInterval(ping);try{if(ws&&ws.readyState===1)ws.send(new Uint8Array([0xe0,0]));ws&&ws.close()}catch(e){}};open();return S}
+// a Nostr relay: short-lived (ephemeral) events tagged with the channel; the relay passes them on to everyone listening and keeps none
+function nostrSock(url,tag,onMsg,onUp){const S={kind:'no',up:false,dead:false};let ws=null,retry=2000;
+  const later=()=>{if(!S.dead){setTimeout(open,retry);retry=Math.min(30000,retry*2)}};
+  function open(){if(S.dead)return;try{ws=new WebSocket(url)}catch(e){return later()}
+    ws.onopen=()=>{S.up=true;retry=2000;ws.send(JSON.stringify(['REQ','sfx',{kinds:[25051],'#t':[tag],since:Math.floor(Date.now()/1000)-10}]));onUp()};
+    ws.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>8000)return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m[0]==='EVENT'&&m[2]&&typeof m[2].content==='string')onMsg(m[2].content)};
+    ws.onclose=()=>{S.up=false;later()};ws.onerror=()=>{}}
+  S.send=t=>{if(S.up&&ws&&ws.readyState===1)ws.send(t)};S.close=()=>{S.dead=true;S.up=false;try{ws&&ws.close()}catch(e){}};open();return S}
+async function relayRoom(code){if(!code)return{topic:'sfx-city-v2/pub',enc:async t=>t,dec:async t=>t};
+  const h=hexOf(await crypto.subtle.digest('SHA-256',_te.encode('sfx-room/'+code))),key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',_te.encode('sfx-key/'+code)),'AES-GCM',false,['encrypt','decrypt']);
+  return{topic:'sfx-city-v2/p/'+h.slice(0,32),
+    enc:async t=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,_te.encode(t))),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)},
+    dec:async t=>{const u=b64d(t);return _td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12)))}}}
+async function netRelay(code){const R=await relayRoom(code),me=hexOf(crypto.getRandomValues(new Uint8Array(6))),peers=new Map(),socks=[];let seq=0,last=null,nosT=0,nosPend=null,nosLast='',signer=null;
+  const got=async t=>{if(typeof t!=='string'||t.length>4000)return;let o;try{o=JSON.parse(await R.dec(t))}catch(e){return}
+    if(!o||typeof o!=='object'||typeof o.i!=='string'||o.i.length>16||o.i===me)return;if(o.bye){peers.delete(o.i);return}
+    const q=+o.q,p=peers.get(o.i);if(!Number.isFinite(q)||(p&&q<=p.q)||!o.s||typeof o.s!=='object')return;   // an older copy, or the same one by the other route
+    const now=Date.now(),k=JSON.stringify(o.s);if(!p)peers.set(o.i,{peer:o.i,sf:o.s,q,k,updatedAt:now,seen:now});else{p.q=q;p.seen=now;if(p.k!==k){p.k=k;p.sf=o.s;p.updatedAt=now}}};
+  const nosEvent=async content=>{const created_at=Math.floor(Date.now()/1000),tags=[['t',R.topic]],id=hexOf(await crypto.subtle.digest('SHA-256',_te.encode(JSON.stringify([0,signer.pk,created_at,25051,tags,content]))));
+    return JSON.stringify(['EVENT',{id,pubkey:signer.pk,created_at,kind:25051,tags,content,sig:hexOf(await signer.sign(id,signer.sk))}])};
+  const nosSend=async t=>{nosT=performance.now();const ev=await nosEvent(t);for(const k of socks)if(k.kind==='no')k.send(ev)};
+  const push=async(st,force)=>{last=st;const t=await R.enc(JSON.stringify({i:me,q:++seq,s:st})),u8=_te.encode(t);for(const k of socks)if(k.kind==='mq')k.send(u8);
+    // Nostr relays limit how often one client may post: at most about two and a half updates a second there, always ending on the latest
+    if(!signer)return;nosLast=t;const wait=400-(performance.now()-nosT);if(force||wait<=0){clearTimeout(nosPend);nosPend=null;nosSend(t)}else if(!nosPend)nosPend=setTimeout(()=>{nosPend=null;nosSend(nosLast)},wait)};
+  const onUp=()=>{if(last)push(last,true)};
+  for(const u of MQB)socks.push(mqttSock(u,R.topic,got,onUp));
+  import('https://cdn.jsdelivr.net/npm/@noble/curves@1.4.0/secp256k1/+esm').then(m=>{const sk=m.schnorr.utils.randomPrivateKey();   // a throwaway key for this session only
+    signer={sk,pk:hexOf(m.schnorr.getPublicKey(sk)),sign:m.schnorr.sign};for(const u of NOSR)socks.push(nostrSock(u,R.topic,got,onUp))}).catch(()=>{});
+  const ok=await new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{if(socks.some(k=>k.up)){clearInterval(iv);res(true)}else if(Date.now()-t0>15000){clearInterval(iv);res(false)}},150)});
+  if(!ok){for(const k of socks)k.close();return null}
+  return{kind:'relay',send:st=>{push(st,false).catch(()=>{})},links:()=>socks.filter(k=>k.up).length,
+    leave:async()=>{clearTimeout(nosPend);try{const t=await R.enc(JSON.stringify({i:me,q:++seq,bye:1}));for(const k of socks)if(k.kind==='mq')k.send(_te.encode(t));if(signer){const ev=await nosEvent(t);for(const k of socks)if(k.kind==='no')k.send(ev)}}catch(e){}
+      setTimeout(()=>{for(const k of socks)k.close()},400)},
+    list:()=>{const now=Date.now();for(const[k,p]of peers)if(now-p.seen>20000)peers.delete(k);return[...peers.values()]}}}
 async function mpStart(mode,code){if(MP.busy)return;mpLeave(true);MP.busy=true;mpUI();
   const name=mode==='public'?'public':'p-'+code.replace('-','').toLowerCase();mpStatus('Connecting…');
   let net=null;try{net=await netClaude(name)}catch(e){net=null}
-  if(!net){try{net=await netP2P(name,mode==='public'?null:code)}catch(e){net=null}}
+  if(!net){try{net=await netRelay(mode==='public'?null:code)}catch(e){net=null}}
   MP.busy=false;if(!net){mpStatus('Could not connect. Multiplayer needs an internet connection.');mpUI();return}
   MP.net=net;MP.mode=mode;MP.code=code||'';MP.since=Date.now();mpSend(true);
   mpStatus(mode==='public'?'On the public server: anyone who joins it can see you.':'Private game: only people with the code can join.');mpUI();toast(mode==='public'?'Joined the public server':code&&MP.hosting?'Hosting a private game · code '+code:'Joined the private game')}
 // keep saying you are here while the game is paused or in the background (the frame loop stops then)
 setInterval(()=>{if(MP.net)mpSend(true)},3000);
-function mpLeave(quiet){if(MP.net){MP.net.leave();MP.net=null}for(const e of MP.peers.values())mpDrop(scene,e.g);MP.peers.clear();MP.mode='off';MP.code='';MP.hosting=false;MP.last='';
+function mpLeave(quiet){if(MP.net){MP.net.leave();MP.net=null}for(const e of MP.peers.values())mpDropE(e);MP.peers.clear();MP.mode='off';MP.code='';MP.hosting=false;MP.last='';
   if(!quiet){mpStatus('');toast('Back to single player')}mpUI()}
 function mpUI(){const on=!!MP.net,$e=id=>document.getElementById(id);if(!$e('mpOff'))return;$e('mpOff').hidden=on||MP.busy;$e('mpOn').hidden=!on;
   for(const b of['mpHost','mpPublic','mpJoin'])$e(b).disabled=!!MP.busy;
-  $e('mpCodeBox').hidden=MP.mode!=='private';$e('mpCodeShow').textContent=MP.code;$e('mpLink').hidden=!(MP.mode==='private'&&MP.net&&MP.net.kind==='p2p'&&/^https?:$/.test(location.protocol));
+  $e('mpCodeBox').hidden=MP.mode!=='private';$e('mpCodeShow').textContent=MP.code;$e('mpLink').hidden=!(MP.mode==='private'&&MP.net&&MP.net.kind==='relay'&&/^https?:$/.test(location.protocol));
   $e('mpWhere').textContent=MP.mode==='public'?'You are on the public server.':MP.mode==='private'?(MP.hosting?'You are hosting. Send this code to the people you want to invite:':'You are in a private game. Its invite code:'):'';
-  $e('mpCount').textContent=on?'· '+(MP.peers.size+1)+' here':MP.busy?'· connecting':'· off';mpList()}
+  $e('mpCount').textContent=on?(MP.net.links&&!MP.net.links()?'· reconnecting':'· '+(MP.peers.size+1)+' here'):MP.busy?'· connecting':'· off';mpList()}
 function mpMode(){const a=PL.boat;return PL.car?'car':a&&a.air?(a.kind==='jet'?'jet':a.kind==='fighter'?'fighter':'light'):a?'boat':PL.swim?'swim':PL.dead?'down':'walk'}
+function mpVeh(){if(PL.car)return String(PL.car.ty||'');const a=PL.boat;if(!a)return'';if(a.vessel)return String(a.type||'');const L=a.kind==='jet'?JETGEOS:a.kind==='fighter'?FIGHTERGEOS:LIGHTGEOS;return String(Math.max(0,L.indexOf(a.g.geometry)))}
 function mpSend(force){if(!MP.net)return;const v=PL.car||PL.boat,yaw=v?v.yaw:PL.yaw;
-  const st={n:MP.nick,c:MP.col,x:+PL.x.toFixed(2),y:+((v&&v.y)??PL.y).toFixed(2),z:+PL.z.toFixed(2),r:+yaw.toFixed(2),p:+((v&&v.pitch)||0).toFixed(2),b:+((v&&v.roll)||0).toFixed(2),m:mpMode(),w:WANT.inc&&!WANT.inc.done?WANT.lvl:0};
+  const st={v:mpVeh(),n:MP.nick,c:MP.col,x:+PL.x.toFixed(2),y:+((v&&v.y)??PL.y).toFixed(2),z:+PL.z.toFixed(2),r:+yaw.toFixed(2),p:+((v&&v.pitch)||0).toFixed(2),b:+((v&&v.roll)||0).toFixed(2),m:mpMode(),w:WANT.inc&&!WANT.inc.done?WANT.lvl:0};
   const k=JSON.stringify(st);if(!force&&k===MP.last)return;MP.last=k;MP.net.send(st)}
 // what other players look like: a person, a car, a boat or a plane in their colour, with their nickname over them
 const MPGEO={walk:(()=>{const P=[bx(0.05,0.1,0.035,0,0.115,0,'#ffffff'),bx(0.045,0.075,0.03,0,0.04,0,'#30343a')];const h=new THREE.SphereGeometry(0.022,10,8);h.translate(0,0.19,0);P.push(vp(h,'#e2b99a'));return mergeGeometries(P)})(),
@@ -4652,26 +4763,42 @@ function mpTag(name,col){const c=document.createElement('canvas');c.width=256;c.
   const w=Math.min(250,x.measureText(name).width+30);x.fillStyle='rgba(12,16,20,.72)';x.beginPath();x.roundRect(128-w/2,8,w,48,24);x.fill();x.fillStyle=col;x.fillRect(128-w/2+12,28,8,8);x.fillStyle='#fff';x.fillText(name,134,33);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(0.36,0.09,1);sp.renderOrder=5;noRay(sp);return sp}
 function mpDrop(o,c){if(o&&c)o.remove(c)}
-function mpStep(dt){if(!MP.net)return;MP.sendT-=dt;MP.beatT-=dt;if(MP.sendT<=0){MP.sendT=0.12;mpSend(MP.beatT<=0);if(MP.beatT<=0)MP.beatT=4}
-  const seen=new Set();
+const NETSLOT=[];for(let k=0;k<NNET;k++)NETSLOT.push(NETI0+k);for(const k in PM)PM[k].instanceMatrix.array.fill(0,NETI0*16,NI*16);
+function mpLook(col){const L=Object.assign({},PEDS[0].look||{});L.shirt=new THREE.Color(col);L.jack=L.shirt;return L}
+function mpDropE(e){if(e.obj){scene.remove(e.obj);e.obj=null}if(e.ped){e.ped.on=false;writePed(e.ped);NETSLOT.push(e.ped.i);e.ped=null}}
+// a real person (the same body and walk as everyone in the city, in their colour), their car, boat or plane, and their name above
+function mpBuild(e){mpDropE(e);const m=e.m,col=e.col,person=m==='walk'||m==='swim'||m==='down';
+  if(person&&NETSLOT.length){e.ped={i:NETSLOT.shift(),role:'net',on:true,x:e.x,y:e.y,z:e.z,yaw:e.r,ph:0,amp:0,ampS:0,armUp:0,pitch:0};setLook(e.ped,mpLook(col));e.obj=new THREE.Group();scene.add(e.obj)}
+  else if(m==='car'){const tys=Object.keys(DETAIL),ty=tys.includes(e.v)?e.v:tys[0],c=new THREE.Color(col);e.obj=carFrom(ty,[c.r,c.g,c.b],e.x,e.y,e.z,e.r,0).grp}
+  else if(m==='boat'){e.obj=new THREE.Mesh(Object.hasOwn(BOATGEO,e.v)?BOATGEO[e.v]:MPGEO.boat,Object.hasOwn(BOATGEO,e.v)?vcMat:new THREE.MeshStandardMaterial({color:col}));scene.add(e.obj)}
+  else if(m==='jet'||m==='fighter'||m==='light'){const L=m==='jet'?JETGEOS:m==='fighter'?FIGHTERGEOS:LIGHTGEOS;e.obj=new THREE.Mesh(L[clamp(parseInt(e.v)||0,0,L.length-1)],vcMat);scene.add(e.obj)}
+  else{e.obj=new THREE.Mesh(MPGEO.walk,new THREE.MeshStandardMaterial({color:col,roughness:0.5}));scene.add(e.obj)}
+  noRay(e.obj);e.obj.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  e.tag=mpTag(e.name,col);e.tag.position.y=m==='jet'?1.2:person?0.3:m==='boat'?0.55:0.42;e.obj.add(e.tag)}
+function mpStep(dt){if(!MP.net)return;MP.sendT-=dt;MP.beatT-=dt;if(MP.sendT<=0){MP.sendT=0.12;mpSend(MP.beatT<=0);if(MP.beatT<=0)MP.beatT=3}
+  const seen=new Set(),now=Date.now();
   for(const p of MP.net.list()){const s=p.sf;if(!s||typeof s!=='object')continue;seen.add(p.peer);
-    let e=MP.peers.get(p.peer);const name=mpClean(s.n,20)||'Player',col=/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#9aa0a6',m=['walk','car','boat','jet','fighter','light','swim','down'].includes(s.m)?s.m:'walk';
-    const tx=mpNum(s.x,-5000,5000),ty=mpNum(s.y,-50,500),tz=mpNum(s.z,-5000,5000);
-    if(!e){e={m:null,name:null,x:tx,y:ty,z:tz,r:0};MP.peers.set(p.peer,e)}
-    if(e.m!==m||e.col!==col){mpDrop(scene,e.g);const own=m==='walk'||m==='swim'||m==='down'||m==='car'||m==='boat';
-      e.g=new THREE.Mesh(mpGeo(m),own?new THREE.MeshStandardMaterial({color:col,roughness:0.5}):vcMat.clone());noRay(e.g);e.g.castShadow=true;scene.add(e.g);e.m=m;e.col=col;e.name=null}
-    if(e.name!==name){mpDrop(e.g,e.tag);e.tag=mpTag(name,col);e.tag.position.y=m==='jet'?1.2:m==='walk'||m==='swim'||m==='down'?0.3:0.4;e.g.add(e.tag);e.name=name}
-    e.tx=tx;e.ty=ty;e.tz=tz;e.tr=mpNum(s.r,-50,50);e.tp=mpNum(s.p,-2,2);e.tb=mpNum(s.b,-2,2);e.want=Math.round(mpNum(s.w,0,5));e.guest=!!p.guest;e.idle=Date.now()-p.updatedAt>15000}
-  let gone=false;for(const[k,e]of MP.peers)if(!seen.has(k)){mpDrop(scene,e.g);MP.peers.delete(k);gone=true}
+    const name=mpClean(s.n,20)||'Player',col=/^#[0-9a-f]{6}$/i.test(s.c)?s.c:'#9aa0a6',m=['walk','car','boat','jet','fighter','light','swim','down'].includes(s.m)?s.m:'walk',v=mpClean(s.v,16);
+    const tx=mpNum(s.x,-5000,5000),ty=mpNum(s.y,-50,800),tz=mpNum(s.z,-5000,5000);
+    let e=MP.peers.get(p.peer);if(!e){e={x:tx,y:ty,z:tz,r:mpNum(s.r,-50,50),tx,ty,tz,vx:0,vy:0,vz:0,ut:0,key:''};MP.peers.set(p.peer,e)}
+    // how fast they are going, from the last two updates, so they can be carried forward smoothly between updates
+    if(p.updatedAt!==e.ut){const d=e.ut?(p.updatedAt-e.ut)/1000:0;if(d>0.03&&d<2){e.vx=clamp((tx-e.tx)/d,-60,60);e.vy=clamp((ty-e.ty)/d,-60,60);e.vz=clamp((tz-e.tz)/d,-60,60)}else e.vx=e.vy=e.vz=0;e.ut=p.updatedAt}
+    e.tx=tx;e.ty=ty;e.tz=tz;e.tr=mpNum(s.r,-50,50);e.tp=mpNum(s.p,-2,2);e.tb=mpNum(s.b,-2,2);e.want=Math.round(mpNum(s.w,0,5));e.guest=!!p.guest;e.age=(now-p.updatedAt)/1000;e.idle=e.age>15;
+    const key=m+'|'+v+'|'+col+'|'+name;if(key!==e.key){e.m=m;e.v=v;e.col=col;e.name=name;e.key=key;mpBuild(e)}}
+  let gone=false;for(const[k,e]of MP.peers)if(!seen.has(k)){mpDropE(e);MP.peers.delete(k);gone=true}
   if(gone||seen.size!==MP.nSeen||frameNo%60===0){MP.nSeen=seen.size;mpUI()}
-  // glide between updates (snap if they teleported)
-  const a=Math.min(1,dt*10);for(const e of MP.peers.values()){if(!e.g)continue;if(Math.hypot(e.tx-e.x,e.tz-e.z)>30){e.x=e.tx;e.y=e.ty;e.z=e.tz;e.r=e.tr}
-    e.x+=(e.tx-e.x)*a;e.y+=(e.ty-e.y)*a;e.z+=(e.tz-e.z)*a;e.r+=wrapA(e.tr-e.r)*a;e.g.position.set(e.x,e.y,e.z);
-    const air=e.m==='jet'||e.m==='fighter'||e.m==='light';e.g.rotation.set(air?-e.tp:e.m==='down'?-1.5:0,e.r,air?-e.tb:0,'YXZ');e.g.material.transparent=!!e.idle;e.g.material.opacity=e.idle?0.5:1}}
+  const a=Math.min(1,dt*8);
+  for(const e of MP.peers.values()){if(!e.obj)continue;const ex=e.age<0.4?e.age:Math.max(0,0.8-e.age),gx=e.tx+e.vx*ex,gy=e.ty+e.vy*ex,gz=e.tz+e.vz*ex;
+    if(Math.hypot(gx-e.x,gz-e.z)>30){e.x=gx;e.y=gy;e.z=gz;e.r=e.tr}   // they teleported or respawned
+    e.x+=(gx-e.x)*a;e.y+=(gy-e.y)*a;e.z+=(gz-e.z)*a;e.r+=wrapA(e.tr-e.r)*Math.min(1,dt*10);e.obj.position.set(e.x,e.y,e.z);
+    if(e.ped){const P=e.ped,sp=e.age<1?Math.hypot(e.vx,e.vz):0;P.x=e.x;P.y=e.y;P.z=e.z;P.yaw=e.r;P.amp=e.m==='down'?0:sp>0.3?1.6:sp>0.02?1:0;
+      if(P.amp)P.ph+=dt*stepRate(Math.max(sp,0.05),P.amp);P.pitch=e.m==='down'?-1.45:0;writePed(P)}
+    else e.obj.rotation.set(-(e.tp||0),e.r,-(e.tb||0),'YXZ')}}
 function mpList(){const ul=document.getElementById('mpList');if(!ul)return;ul.textContent='';
   const add=(name,col,what)=>{const li=document.createElement('li'),i=document.createElement('i'),b=document.createElement('span'),sm=document.createElement('small');i.style.background=col;b.textContent=name;sm.textContent=what;li.append(i,b,sm);ul.append(li)};
   const W={walk:'on foot',car:'driving',boat:'on a boat',jet:'flying an airliner',fighter:'flying a fighter',light:'flying',swim:'swimming',down:'down'};
-  add(MP.nick+' (you)',MP.col,W[mpMode()]);for(const e of MP.peers.values())add(e.name||'Player',e.col||'#999',(W[e.m]||'')+(e.want?' · '+'★'.repeat(e.want):'')+(e.guest?' · guest':'')+(e.idle?' · away':''));
+  add(MP.nick+' (you)',MP.col,W[mpMode()]);for(const e of MP.peers.values()){add(e.name||'Player',e.col||'#999',(W[e.m]||'')+(e.want?' · '+'★'.repeat(e.want):'')+(e.guest?' · guest':'')+(e.idle?' · away':''));
+    const bt=document.createElement('button');bt.className='mpMeet';bt.textContent='Meet up';bt.onclick=()=>{if(!PL.car&&!PL.boat&&!PL.ride&&!PL.fer&&!PL.dead&&landAt(e.x,e.z)>0.5){teleportTo(e.x+0.25,e.z+0.25);toast('You met up with '+e.name)}else{setDest(e.x,e.z);toast('Route set to '+e.name)}};ul.lastChild.append(bt)}
   if(!MP.net){ul.textContent=''}document.getElementById('mpState').textContent=MP.state}
 const GUNL=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*6),3));g.setDrawRange(0,0);
   const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffe6a0,transparent:true,opacity:0.9,depthWrite:false}));l.frustumCulled=false;noRay(l);scene.add(l);return{l,g,arr:[]}})();
@@ -4839,6 +4966,8 @@ function updateCab(){const car=PL.car;for(const c of PCARS)if(c.cab)c.cab.visibl
   if(show){car.cab.userData.sp.rotation.z=car.steer*2.4;car.cab.userData.nd.rotation.z=1.9-clamp(Math.abs(car.v)/3.4,0,1)*3.8}}
 let lastHitRun=-99;
 function driveCar(dt){const car=PL.car,dead=car.dead;
+  // a car just taken from the kerb has no slide or spin yet; never let a bad value stick (NaN would freeze the car for good)
+  for(const k of['v','vl','yr','steer','roll','vy','gvy'])if(!Number.isFinite(car[k]))car[k]=0;
   const thr=dead?0:(keys.KeyW||keys.ArrowUp?1:0),brk=(keys.KeyS||keys.ArrowDown?1:0),turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   const N=Math.max(1,Math.ceil(dt/0.0125),Math.ceil(Math.abs(car.v)*dt/0.015)),h=dt/N,wob=(car.dmg||0)>60?((car.dmg-60)/40)*0.08:0;
   const hb=!!keys.Space&&!dead,vmax=3.4*(1-(car.dmg||0)/250),wb=car.len*0.6;let slide=0;
@@ -4849,11 +4978,12 @@ function driveCar(dt){const car=PL.car,dead=car.dead;
     if(hb)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),1.1*h);
     car.v-=(car.v*Math.abs(car.v)*0.05+car.v*0.08)*h;if(!thr&&!brk)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),(dead?0.9:0.22)*h);
     car.v=clamp(car.v,-0.7,vmax);
-    const maxS=Math.min(0.6,0.2+0.55/(1+Math.abs(car.v)*1.5));car.steer+=clamp(turn*maxS+Math.sin(simT*7)*wob-car.steer,-h*3.2,h*3.2);
+    // steering lock shrinks with speed (a tap at 100 km/h is a lane change, not a spin); the wheel winds on gently and springs back quickly
+    const maxS=0.55/(1+Math.abs(car.v)*1.45),sT=turn*maxS+Math.sin(simT*7)*wob,sR=turn&&turn*car.steer>=0?1.8:6.5;car.steer+=clamp(sT-car.steer,-h*sR,h*sR);
     // turning: the tyres can only give so much grip, so a sharp turn at speed slides wide; the handbrake lets the back step out
-    const yrT=car.steer*car.v/wb,grip=(hb?0.8:2.4)*(1-(car.dmg||0)/300)*(car.air?0:1),lim=grip/Math.max(0.25,Math.abs(car.v)),yrG=clamp(yrT,-lim,lim)*(hb?1.4:1);
+    const yrT=car.steer*car.v/wb,grip=(hb?0.8:3.4)*(1-(car.dmg||0)/300)*(car.air?0:1),lim=grip/Math.max(0.25,Math.abs(car.v)),yrG=clamp(yrT,-lim,lim)*(hb?1.4:1);
     car.yr=(car.yr||0)+(yrG-(car.yr||0))*Math.min(1,h*(hb?3:car.air?0.5:9));car.yaw-=car.yr*h;
-    car.vl=(car.vl||0)-Math.sign(yrT)*Math.max(0,Math.abs(yrT)-Math.abs(yrG))*Math.abs(car.v)*0.3*h-car.vl*Math.min(1,h*(car.air?0:hb?1.3:6));car.vl=clamp(car.vl,-1.5,1.5);slide=Math.max(slide,Math.abs(car.vl));
+    car.vl=(car.vl||0)-Math.sign(yrT)*Math.max(0,Math.abs(yrT)-Math.abs(yrG))*Math.abs(car.v)*(hb?0.5:0.2)*h-(car.vl||0)*Math.min(1,h*(car.air?0:hb?1.0:8));car.vl=clamp(car.vl,-1.5,1.5);slide=Math.max(slide,Math.abs(car.vl));
     const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz,rz=fx;
     let nx=car.x+(fx*car.v+rx*car.vl)*h,nz=car.z+(fz*car.v+rz*car.vl)*h;
     if(!carGroundOK(car,nx,nz)){car.v*=-0.2;car.vl*=-0.2;continue}
@@ -4867,8 +4997,8 @@ function driveCar(dt){const car=PL.car,dead=car.dead;
     if(pl>1e-5){const n0=tx/pl,n1=tz/pl,Vx=fx*car.v+rx*car.vl,Vz=fz*car.v+rz*car.vl,vn=Vx*n0+Vz*n1;
       if(vn<0){const imp=-vn;
         // bounce off with a little restitution and scrub, and spin about the point that hit
-        const e=0.22,Jx=-(1+e)*vn*n0,Jz=-(1+e)*vn*n1,Wx=(Vx+Jx)*0.88,Wz=(Vz+Jz)*0.88;car.v=Wx*fx+Wz*fz;car.vl=Wx*rx+Wz*rz;
-        const px=fx*L*ha+rx*W*hbb,pz=fz*L*ha+rz*W*hbb,tq=px*Jz-pz*Jx;car.yr=clamp((car.yr||0)+tq*14/(car.len*car.len),-4,4);
+        const e=0.15,Jx=-(1+e)*vn*n0,Jz=-(1+e)*vn*n1,Wx=(Vx+Jx)*0.88,Wz=(Vz+Jz)*0.88;car.v=Wx*fx+Wz*fz;car.vl=Wx*rx+Wz*rz;
+        const px=fx*L*ha+rx*W*hbb,pz=fz*L*ha+rz*W*hbb,tq=px*Jz-pz*Jx;car.yr=clamp((car.yr||0)+tq*6/(car.len*car.len),-2.5,2.5);
         if(imp>0.4&&simT-(car.lastHit||-9)>0.3){car.lastHit=simT;thud();const lx=-hbb*car.wid/2,lz=ha*car.len/2;damageCar(car,imp,lx,lz);
           if(ho&&ho.fleet){hitTraffic(ho.fleet,imp,lx,lz)}else if(ho&&ho.unit&&imp>0.7&&(!WANT.inc||WANT.inc.done))startWanted('crash');else if(ho&&ho.park&&ho.park.grp)damageCar(ho.park,imp*0.8,0,ha>0?-ho.park.len/2:ho.park.len/2);
           // the people inside feel it: a hard enough crash is fatal
@@ -5040,7 +5170,7 @@ function policeWitness(){for(const c of PEDS){if(c.role==='cop'&&c.on&&c.state!=
 function crime(w,reason){const hot=WANT.inc&&!WANT.inc.done;
   if(!hot){if(simT-lastAssault>3){lastAssault=simT;WANT.crimes=0;startWanted(reason)}return}
   if(!policeWitness())return;WANT.seenT=simT;WANT.lx=PL.x;WANT.lz=PL.z;WANT.crimes=(WANT.crimes||0)+w;
-  if(WANT.crimes>=4&&WANT.lvl<3&&simT-lastAssault>4){WANT.crimes=0;lastAssault=simT;startWanted(reason);toast(WANT.lvl>=2?'Wanted level raised · officers are authorised to shoot':'Wanted level raised')}}
+  if(WANT.crimes>=4&&WANT.lvl<5&&simT-lastAssault>4){WANT.crimes=0;lastAssault=simT;startWanted(reason);toast(WANT.lvl>=5?'Five stars · every unit in the city is after you':WANT.lvl>=4?'Wanted level raised · more units on the way':WANT.lvl>=2?'Wanted level raised · officers are authorised to shoot':'Wanted level raised')}}
 // knockback: people slide back from a hit and slow down, without passing through walls
 const KBS=new Set();function kbAdd(p,x,z){p.kbx=(p.kbx||0)+x;p.kbz=(p.kbz||0)+z;KBS.add(p)}
 function kbStep(dt){for(const p of KBS){const v=Math.hypot(p.kbx,p.kbz);if(v<0.01||!p.on){p.kbx=p.kbz=0;KBS.delete(p);continue}
@@ -5065,11 +5195,13 @@ function npcHit(p){const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),hx=p.x+fx*0.06,hz
 const HOSP=[['Zuckerberg San Francisco General',37.7557,-122.4045],['CPMC Van Ness',37.7856,-122.4222],['UCSF Parnassus',37.7632,-122.4580],['Kaiser Permanente San Francisco',37.7829,-122.4417],
   ['Saint Francis Memorial',37.7896,-122.4157],['Alameda Hospital',37.7626,-122.2527]].map(([n,la,lo])=>{const[x,z]=LL(la,lo);return{n,x,z}}).filter(h=>inBorder(h.x,h.z));
 function killPlayer(why,fx=0,fz=0,push=0){if(PL.dead)return;PL.dead=true;STATS.deaths++;
+  // where it happened: the vehicle you were in (in a plane or boat the walking position is where you boarded)
+  {const v=PL.car||PL.boat||(PL.fer&&PL.fer.v)||null;PL.dieAt=v&&Number.isFinite(v.x)?[v.x,v.z]:[PL.x,PL.z]}
   if(PL.boat)leaveBoat(true);if(PL.car)leaveCar(true);if(PL.ride){PL.ride=null;PEDS[0].hid=false}if(PL.fer){PL.fer=null;PL.ferHelm=false}PL.anim=null;PL.cuffT=0;if(PL.bush){PL.bush=null;$('#bushfx').hidden=true}
   PL.hp=0;PL.hurtT=simT;updateHP();PL.ko=5;PL.tackled=false;PL.kbx=fx*push;PL.kbz=fz*push;PEDS[0].hid=false;thud();
   const d=$('#death');$('#deathWhy').textContent=why;d.hidden=false;d.classList.remove('show');void d.offsetWidth;d.classList.add('show');canvas.style.filter='grayscale(.9) brightness(.75)'}
 function respawnPlayer(){const fd=$('#fade');fd.style.opacity=1;
-  setTimeout(()=>{let h=HOSP[0],bd=1e18;for(const q of HOSP){const d=(q.x-PL.x)**2+(q.z-PL.z)**2;if(d<bd){bd=d;h=q}}
+  setTimeout(()=>{const[dx,dz]=PL.dieAt||[PL.x,PL.z];let h=HOSP[0],bd=1e18;for(const q of HOSP){const d=(q.x-dx)**2+(q.z-dz)**2;if(d<bd){bd=d;h=q}}
     PL.dead=false;PL.ko=0;PL.kbx=PL.kbz=0;PEDS[0].pitch=0;PEDS[0].piv=0;teleportTo(h.x,h.z);PL.hp=100;updateHP();
     if(WANT.inc&&!WANT.inc.done){WANT.inc.done=true;WANT.inc.result='The suspect was taken to hospital'}WANT.lvl=0;WANT.crimes=0;
     $('#death').hidden=true;canvas.style.filter='';toast(`Discharged from ${h.n}`);setTimeout(()=>fd.style.opacity=0,400)},700)}
@@ -5484,6 +5616,9 @@ function buildLocalMap(){const S=LMAP.S,R=LMAP.R,N=2*R*S,g=LMAP.c.getContext('2d
     for(const b of a){if(seen.has(b))continue;seen.add(b);const s=BSt[b],n=BCn[b],l=Math.round(clamp(78+(BTop[b]-BGm[b])*14,78,160));g.fillStyle=`rgb(${l-18},${l-6},${l-8})`;g.beginPath();
       for(let k=0;k<n;k++){const[x,y]=P(BCo[2*(s+k)]/16,BCo[2*(s+k)+1]/16);k?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.strokeStyle='rgba(18,20,24,0.7)';g.lineWidth=1;g.stroke()}}}
 function drawMarkers(g,toPx,big){drawRoute(g,toPx,big);drawPOI(g,toPx,big);
+  // other players in a multiplayer game: a dot in their colour, with their name on the big map
+  if(MP.net){const dp=big?(devicePixelRatio||1):g.canvas.width/mm.clientWidth;g.textAlign='center';for(const e of MP.peers.values()){const[px,py]=toPx(e.x,e.z);g.fillStyle=e.col||'#fff';g.beginPath();g.arc(px,py,(big?5:4)*dp,0,7);g.fill();g.lineWidth=2*dp;g.strokeStyle='#fff';g.stroke();
+    if(big){g.font=`700 ${12*dp}px Inter,sans-serif`;g.lineWidth=3*dp;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(e.name||'',px,py-9*dp);g.fillStyle='#fff';g.fillText(e.name||'',px,py-9*dp)}}}
   // parked fighter jets you can steal: one red jet icon per group
   {const grp=[];for(const f of AIR)if(f.kind==='fighter'&&f.mode==='parked'&&f.owner!=='player'){const q=grp.find(q=>Math.hypot(q.x/q.n-f.x,q.z/q.n-f.z)<20);if(q){q.x+=f.x;q.z+=f.z;q.n++}else grp.push({x:f.x,z:f.z,n:1})}
    const dp=big?(devicePixelRatio||1):g.canvas.width/mm.clientWidth,k=(big?1.5:1.15)*dp;
