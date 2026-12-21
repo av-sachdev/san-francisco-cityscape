@@ -172,8 +172,11 @@ output{color:var(--ink);font-weight:600}
 #labels.off .lab{display:none}
 /* bottom left: round minimap */
 #tc{display:none}
-body.touch{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body.touch #c{touch-action:none}
+html:has(body.touch),body.touch{overscroll-behavior:none}body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch #c,body.touch #tc,body.touch .tb{touch-action:none}
+body.touch #shopDlg{max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 14px 10px}
+body.touch #shopList{margin:8px 0}body.touch #shopList button{min-height:46px;font-size:15px}
+body.touch #shopX{min-height:44px;width:100%}
 body.touch #tc{display:block}body.touch #tc[hidden],.tb[hidden]{display:none}
 #joy{position:fixed;left:calc(34px + env(safe-area-inset-left));bottom:34px;width:124px;height:124px;margin:0;border-radius:50%;z-index:6;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.10) 0 55%,rgba(255,255,255,.04) 56%);border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 24px rgba(5,6,18,.3);opacity:.55;transition:opacity .2s}
@@ -186,23 +189,24 @@ body.touch #tc{display:block}body.touch #tc[hidden],.tb[hidden]{display:none}
 .tb.dn{background:rgba(255,206,92,.75);color:#1c1d2b;transform:scale(.94)}
 #tAtk{right:calc(24px + env(safe-area-inset-right));bottom:26px}
 #tJump{right:calc(118px + env(safe-area-inset-right));bottom:18px}
-#tUse{right:calc(34px + env(safe-area-inset-right));bottom:120px;background:rgba(255,206,92,.55)}
+#tUse{right:calc(20px + env(safe-area-inset-right));bottom:118px;width:auto;height:46px;max-width:min(240px,44vw);padding:0 16px;border-radius:23px;background:rgba(255,206,92,.92);color:#1c1d2b;font:750 14px/1.1 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#tUse.dn{background:#ffd76e}#tUse[hidden]{display:none}#tBuy{right:calc(20px + env(safe-area-inset-right));bottom:172px;width:auto;height:42px;padding:0 16px;border-radius:21px;background:rgba(126,224,138,.92);color:#10241a;font:750 14px/1 'DM Sans',sans-serif;display:block}#tBuy[hidden]{display:none}
 #tR{right:calc(108px + env(safe-area-inset-right));bottom:94px}
 #tCam{right:calc(180px + env(safe-area-inset-right));bottom:22px}
 #tDn{right:calc(176px + env(safe-area-inset-right));bottom:80px}
 body.touch #modes{display:none}
 body.touch #mmwrap{left:auto;right:calc(10px + env(safe-area-inset-right));top:62px;bottom:auto;width:96px;gap:4px}
 body.touch #mini{width:96px;height:96px;border-width:4px}
-body.touch #mb{top:62px;right:-4px}
+body.touch #nb,body.touch #mb,body.touch #mmZ{display:none}
 body.touch #phBtn{right:calc(116px + env(safe-area-inset-right));top:64px;bottom:auto;width:38px;height:38px;font-size:17px}
-body.touch #prompt{bottom:190px;right:calc(16px + env(safe-area-inset-right));min-height:44px;font-size:14px}
+body.touch #prompt{bottom:224px;right:calc(16px + env(safe-area-inset-right));min-height:44px;font-size:14px}
 body.touch #spd{bottom:auto;top:200px;right:calc(12px + env(safe-area-inset-right))}
 body.touch #attr{left:50%;transform:translateX(-50%);bottom:auto;top:2px;font-size:9px;padding:1px 6px}
 body.touch #side{left:calc(10px + env(safe-area-inset-left))}
 body.touch #brand h1{display:none}
 body.touch #hotbar{gap:4px;padding:4px}body.touch #hotbar .slot{width:40px;height:40px;border-radius:9px}body.touch #hotbar .slot svg{width:26px;height:16px}body.touch #hotbar .slot .q{font-size:7px}
 body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100%;bottom:8px}
-@media (max-height:420px){body.touch #side{top:52px}body.touch #mmwrap{top:52px}body.touch #mb{top:56px}body.touch #prompt{bottom:178px}body.touch #spd{top:180px}}
+@media (max-height:420px){body.touch #side{top:52px}body.touch #mmwrap{top:52px}body.touch #prompt{bottom:220px}body.touch #spd{top:180px}}
 #mmwrap{position:fixed;left:16px;bottom:30px;width:176px;z-index:5;display:grid;justify-items:center;gap:7px}
 #mini{position:relative;width:176px;height:176px;border-radius:50%;cursor:crosshair;border:6px solid rgba(28,29,43,.82);box-shadow:0 6px 24px rgba(11,11,33,.3)}
 .badge{position:absolute;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:#1c1d2b;border:2px solid rgba(255,255,255,.85);font:800 12px/1 "DM Sans",sans-serif;color:#fff;display:grid;place-items:center}
@@ -360,7 +364,7 @@ body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100
 <div id="spd" class="pane" hidden></div>
 <button id="prompt" hidden></button>
 <div id="tc" aria-hidden="true"><div id="joy"><i id="joyK"></i></div>
-  <button id="tAtk" class="tb big" aria-label="Attack">✊</button><button id="tJump" class="tb" aria-label="Jump">⤒</button><button id="tUse" class="tb" aria-label="Use">E</button>
+  <button id="tAtk" class="tb big" aria-label="Attack">✊</button><button id="tJump" class="tb" aria-label="Jump">⤒</button><button id="tUse" class="tb act" aria-label="Action" hidden></button><button id="tBuy" class="tb act" aria-label="Buy weapons" hidden>Buy weapons</button>
   <button id="tR" class="tb sm" aria-label="Reload or use">R</button><button id="tCam" class="tb sm" aria-label="Switch camera">👁</button><button id="tDn" class="tb sm" aria-label="Dive" hidden>⤓</button></div>
 <div id="modes" class="glass" role="group" aria-label="View"><button id="mFoot" aria-pressed="true">On foot</button><button id="mFP" aria-pressed="false">First person</button><button id="mMap" aria-pressed="false">Map</button></div>
 <div id="mapdlg" hidden><canvas id="bigmap" aria-label="City map: click to set a destination"></canvas><div id="legend" class="glass" role="group" aria-label="Map markers"></div><button id="mapX" aria-label="Close map">×</button><div id="mapZ" class="glass" role="group" aria-label="Map zoom"><button id="mzIn" aria-label="Zoom in">+</button><button id="mzOut" aria-label="Zoom out">−</button><button id="mzFit" aria-label="Show the whole map">⤢</button></div><p id="maphint">Click to set a destination · Scroll, double-click or + − to zoom, drag to move · Shift+click to go there · Right-click to clear</p></div>
@@ -468,12 +472,12 @@ const LAWNTEX=new THREE.DataTexture(LAWN,MW,MH,THREE.RedFormat,THREE.UnsignedByt
 // =============== renderer / scene ===============
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!MOBILE,powerPreference:'high-performance'});
-const QUAL=Object.assign({g:MOBILE?0:2,fov:48,sens:1,vol:0.8,peds:MOBILE?0.45:1,inv:false,fps:false},(()=>{try{return JSON.parse(localStorage.getItem(MOBILE?'sfQualM':'sfQual')||'{}')}catch(e){return{}}})());
-const QPRE=[MOBILE?{prk:0.45,dist:0.45,shadow:false,drawd:300,grass:0.25}:{prk:0.6,dist:0.6,shadow:false,drawd:420,grass:0.45},{prk:0.85,dist:0.85,shadow:true,drawd:560,grass:0.75},{prk:1,dist:1,shadow:true,drawd:650,grass:1}];
+const QUAL=Object.assign({g:MOBILE?0:2,fov:48,sens:1,vol:0.8,peds:MOBILE?0.3:1,inv:false,fps:false},(()=>{try{return JSON.parse(localStorage.getItem(MOBILE?'sfQualM2':'sfQual')||'{}')}catch(e){return{}}})());
+const QPRE=[MOBILE?{prk:0.4,dist:0.4,shadow:false,drawd:300,grass:0.15}:{prk:0.6,dist:0.6,shadow:false,drawd:420,grass:0.45},{prk:0.85,dist:0.85,shadow:true,drawd:560,grass:0.75},{prk:1,dist:1,shadow:true,drawd:650,grass:1}];
 Object.defineProperties(QUAL,{P:{get(){return QPRE[QUAL.g]??QPRE[2]}},dist:{get(){return QUAL.P.dist}}});
-const saveQual=()=>{try{const{g,fov,sens,vol,peds,inv,fps}=QUAL;localStorage.setItem(MOBILE?'sfQualM':'sfQual',JSON.stringify({g,fov,sens,vol,peds,inv,fps}))}catch(e){}};
+const saveQual=()=>{try{const{g,fov,sens,vol,peds,inv,fps}=QUAL;localStorage.setItem(MOBILE?'sfQualM2':'sfQual',JSON.stringify({g,fov,sens,vol,peds,inv,fps}))}catch(e){}};
 const RRES={h:(()=>{const v=localStorage.getItem(MOBILE?'sfResM':'sfRes');return v==null||!['0','720','1080','1440','2160'].includes(v)?0:+v})()};
-const resPR=()=>RRES.h?Math.min(3,Math.max(0.4,RRES.h/Math.max(1,innerHeight))):Math.min(MOBILE?1.25:2,devicePixelRatio||1);
+const resPR=()=>RRES.h?Math.min(3,Math.max(0.4,RRES.h/Math.max(1,innerHeight))):Math.min(MOBILE?1.1:2,devicePixelRatio||1);
 renderer.setPixelRatio(resPR());
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1672,10 +1676,10 @@ const DENS=[0.3,0.24,0.18,0.12,0.09,0.045,0.025,0.008,0,0.15,0.12];
 let BLKN=0;for(const e of EDGES){if(RFL[e.w]&6)continue;for(let s=e.s0+0.04;s<e.s1-0.04;s+=0.2){const q=posAt(e.w,s),b=bldAtXZ(q[0],q[2]);
   if((b>=0&&BBot[b]<q[1]+0.3)||lmBlocked(q[0],q[2])){e.blk=true;BLKN++;break}}}
 const fleets=[
-  makeFleet({count:MOBILE?13000:36000,farGeo:carGeo,detailed:true,edgeFilter:e=>e.cl!==8&&!e.blk,density:e=>DENS[e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl],demand:carDemand,
+  makeFleet({count:MOBILE?9000:36000,farGeo:carGeo,detailed:true,edgeFilter:e=>e.cl!==8&&!e.blk,density:e=>DENS[e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl],demand:carDemand,
     types:[['sedan',34],['hatch',13],['suv',27],['pickup',8],['van',8],['taxi',5]],colorOf:carColor}),
-  makeFleet({count:MOBILE?220:420,farGeo:busGeo,detailed:true,edgeFilter:e=>e.cl>=2&&e.cl<=4&&!e.blk,density:e=>1,speedOf:e=>SPD[e.cl]*0.8,demand:h=>h<5.5?0.25:1,types:[['bus',1],['acbus',0]],keep:['bus','acbus'],colorOf:()=>rnd()<0.8?[0.95,0.95,0.94]:[0.91,0.89,0.82]}),
-  makeFleet({count:MOBILE?1400:3800,farGeo:truckFarGeo,detailed:true,edgeFilter:e=>(e.cl<=4||e.cl===9||e.cl===10)&&!e.blk,density:e=>[0.5,0.35,0.2,0.12,0.06,0,0,0,0,0.25,0.15][e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl]*0.88,demand:truckDemand,
+  makeFleet({count:MOBILE?180:420,farGeo:busGeo,detailed:true,edgeFilter:e=>e.cl>=2&&e.cl<=4&&!e.blk,density:e=>1,speedOf:e=>SPD[e.cl]*0.8,demand:h=>h<5.5?0.25:1,types:[['bus',1],['acbus',0]],keep:['bus','acbus'],colorOf:()=>rnd()<0.8?[0.95,0.95,0.94]:[0.91,0.89,0.82]}),
+  makeFleet({count:MOBILE?900:3800,farGeo:truckFarGeo,detailed:true,edgeFilter:e=>(e.cl<=4||e.cl===9||e.cl===10)&&!e.blk,density:e=>[0.5,0.35,0.2,0.12,0.06,0,0,0,0,0.25,0.15][e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl]*0.88,demand:truckDemand,
     types:[['box',50],['semi',28],['van',22]],colorOf:truckColor}),
 ];
 fleets[1].bus=true;
@@ -5250,12 +5254,13 @@ function carFree(car,x,z){const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz
 function updatePrompt(){if(frameNo%10)return;let txt='';
   if(PL.swim&&!PL.car)txt=PL.y<SWIMY-0.02?'Space to rise · C to dive':'C to dive';
   else{const a=ctxAction();txt=a?a[0]:''}
+  if(TOUCH.on){txt=(txt||'').replace(' · B: buy basic weapons','');const m=/^(.*?)(?: · )?E(?: or W)? to (.*)$/.exec(txt);TOUCH.act=m?m[2][0].toUpperCase()+m[2].slice(1):'';if(m)txt=m[1]||''}
   $('#prompt').hidden=!txt;{const m=/^(.*?)(?: · )?E to (.*)$/.exec(txt||'');const v=m?(m[1]?m[1]+' · ':'')+m[2][0].toUpperCase()+m[2].slice(1):txt;if($('#prompt').textContent!==v)$('#prompt').textContent=v;$('#prompt').classList.toggle('noe',!m)}$('#spd').hidden=!(PL.car||PL.boat||PL.ferHelm);updateHP()}
 
 
 // ---- facade relief near you, in real geometry: window sills and hoods, balconies, cornices and a plinth (matched to the window grid the facade shader paints),
 // plus door frames, steps up to raised doors and shop awnings
-const FAC={m:null,cx:1e9,cz:1e9,R:13,MAX:42000,n:0};
+const FAC={m:null,cx:1e9,cz:1e9,R:MOBILE?8:13,MAX:MOBILE?16000:42000,n:0};
 {const g=new THREE.BoxGeometry(1,1,1);g.translate(0,0.5,0);const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:0.8,metalness:0.05}),FAC.MAX);m.count=0;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;noRay(m);m.setColorAt(0,new THREE.Color());scene.add(m);FAC.m=m}
 const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fv=new THREE.Vector3(),_fs=new THREE.Vector3(),_fy=new THREE.Vector3(0,1,0),_fc=new THREE.Color();
 function facBox(x,y,z,ux,uz,w,h,d,col){if(FAC.n>=FAC.MAX)return;_fq.setFromAxisAngle(_fy,Math.atan2(-uz,ux));_fv.set(x,y,z);_fs.set(w,h,d);_fm.compose(_fv,_fq,_fs);FAC.m.setMatrixAt(FAC.n,_fm);FAC.m.setColorAt(FAC.n,col);FAC.n++}
@@ -5981,12 +5986,13 @@ if(TOUCH.on){const joy=$('#joy'),knob=$('#joyK'),JR=56;let jid=null,jcx=0,jcy=0,
     const u=e=>{b.classList.remove('dn');upf&&upf()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('contextmenu',e=>e.preventDefault())};
   btn('#tAtk',()=>{punch();JETW.mouse=true},()=>{JETW.mouse=false});
   btn('#tJump',()=>{keys.Space=true},()=>{keys.Space=false});
-  btn('#tUse',()=>useE());
+  btn('#tUse',()=>useE());btn('#tBuy',()=>storeWeapons());
   btn('#tR',()=>{if(PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.ride)reloadGun();else useR()});
   btn('#tCam',()=>{setFP(!FP);if(INT.inn||(LMI&&LMI.cur))fpWas=null});
   btn('#tDn',()=>{keys.KeyC=true},()=>{keys.KeyC=false});
   // labels follow what you are doing
-  setInterval(()=>{const veh=PL.car||PL.boat||PL.ferHelm;$('#tAtk').textContent=PL.armed&&!WEAP[PL.wpn]?.melee?'◎':'✊';$('#tJump').textContent=veh?'■':PL.swim?'⤒':'⤒';
+  setInterval(()=>{const veh=PL.car||PL.boat||PL.ferHelm,u=$('#tUse'),act=TOUCH.act||'';u.hidden=!act;if(u.textContent!==act)u.textContent=act;
+    const gun=PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.ride&&!PL.boat;$('#tR').hidden=!(gun||(PL.ride&&PL.ride.cable));$('#tBuy').hidden=!(nearCounter(0.22)&&!PL.car&&!PL.ride);$('#tAtk').textContent=PL.armed&&!WEAP[PL.wpn]?.melee?'◎':'✊';$('#tJump').textContent=veh?'■':PL.swim?'⤒':'⤒';
     $('#tJump').setAttribute('aria-label',veh?'Brake':'Jump');$('#tDn').hidden=!PL.swim;$('#tc').hidden=mapOpen||!walking},200);
   addEventListener('blur',()=>{jid=lid=null;home();JETW.mouse=false})}
 function keysMove(dt){const P=PEDS[0];P.fpBody=FP;
@@ -6522,7 +6528,7 @@ function icullBuild(e,C,R){const{o,n,M,Cl}=e,A=o.instanceMatrix.array,B=Cl?o.ins
   for(let i=0;i<n;i++){const j=i*16,dx=M[j+12]-x,dy=M[j+13]-y,dz=M[j+14]-z;if(dx*dx+dy*dy+dz*dz>R2)continue;A.set(M.subarray(j,j+16),k*16);if(B)B.set(Cl.subarray(i*3,i*3+3),k*3);k++}
   o.count=k;o.instanceMatrix.needsUpdate=true;if(B)o.instanceColor.needsUpdate=true;e.cx=x;e.cy=y;e.cz=z;e.Rq=R;e.dirty=false}
 // phones: build each chunk's streets and buildings as it comes into view (two a frame), free them well behind you
-function lazyTiles(){let bud=2;const R=VISR,R1=Math.min(R,380);
+function lazyTiles(){let bud=1;const R=VISR,R1=Math.min(R,380);
   const kill=(t,m)=>{scene.remove(m);m.geometry.dispose();const i=t.meshes.indexOf(m);if(i>=0)t.meshes.splice(i,1)};
   for(const t of tileList){const d=t.dist;
     if(t.rways){if(!t.rw&&d<R+60){if(bud>0){bud--;roadMeshesFor(t)}}else if(t.rw&&d>R+150){for(const m of t.rw)kill(t,m);t.rw=null}}
@@ -6633,8 +6639,9 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const zin=e.
 bm.addEventListener('mousedown',e=>{if(e.button===0)BMD={x:e.clientX,y:e.clientY,moved:false}});
 addEventListener('mouseup',()=>{if(BMD)setTimeout(()=>{BMD=null;bm.style.cursor=''},0)});
 function sizeCanvas(c){const dp=Math.min(devicePixelRatio||1,2);c.width=Math.round(c.clientWidth*dp);c.height=Math.round(c.clientHeight*dp)}
+$('#mapdlg').addEventListener('click',e=>{if(TOUCH.on&&e.target===e.currentTarget)bigMap(false)});
 function bigMap(on){mapOpen=on;$('#mapdlg').hidden=!on;$('#mapBtn').setAttribute('aria-pressed',on);if(on){if(document.pointerLockElement)try{GP.intent=true;document.exitPointerLock()}catch(_){}for(const k in keys)keys[k]=false;buildLegend();sizeCanvas(bm);drawBig()}}
-mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect(),x=PL.x+(e.clientX-r.left-r.width/2)/MMS,z=PL.z+(e.clientY-r.top-r.height/2)/MMS;if(e.shiftKey)teleportTo(x,z);else setDest(x,z)});
+mm.addEventListener('click',e=>{if(TOUCH.on){bigMap(true);return}const r=mm.getBoundingClientRect(),x=PL.x+(e.clientX-r.left-r.width/2)/MMS,z=PL.z+(e.clientY-r.top-r.height/2)/MMS;if(e.shiftKey)teleportTo(x,z);else setDest(x,z)});
 mm.addEventListener('contextmenu',e=>{e.preventDefault();clearDest()});
 mm.addEventListener('wheel',e=>{e.preventDefault();MMS=clamp(MMS*(e.deltaY<0?1.2:1/1.2),1.6,7)},{passive:false});
 {const z=document.createElement('div');z.id='mmZ';z.innerHTML='<button aria-label="Zoom the minimap in">+</button><button aria-label="Zoom the minimap out">−</button>';mm.parentNode.appendChild(z);
