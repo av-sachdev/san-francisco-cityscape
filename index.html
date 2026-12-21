@@ -850,13 +850,8 @@ function surfAt(x,z,ref=1e9){const wet=landAt(x,z)<0.5,g=wet?Math.min(hAt(x,z),f
   SURF_KIND=kl;return low}
 // the eastern span's two decks follow their own (curving) alignments, so they get decks and piers from the road geometry itself
 const ESPAN=w=>{if(!(RFL[w]&8)||!CH.e||meta.names[RNM[w]].includes('Golden Gate'))return false;const S=WS[w],m=((WSN[w]/2)|0)*6,c=CH.e,t=((S[m]-c.a[0])*c.ux+(S[m+2]-c.a[1])*c.uz)/c.L;return t>-0.1&&t<1.1};
-function buildRoadMeshes(){
-  const B=new Map();
-  const get=(t,k)=>{let b=t[k];if(!b){b=t[k]={p:[],ra:[],rb:[],idx:[],ways:[],tri:[]}}return b};
-  for(let w=0;w<NW;w++){
-    const fl=RFL[w];if(fl&4)continue;
-    const S=WS[w],n=WSN[w];if(n<2)continue;
-    const mid=((n/2)|0)*6,t=tileOf(S[mid],S[mid+2]);t.ways.push(w);
+// one street's geometry, into the chunk's buffers: mode 1 the roadway and pavements, 2 bridge decks and piers
+function roadWay(w,t,get,mode){const fl=RFL[w],S=WS[w],n=WSN[w];
     const hw=hwOf(w),sw=swOf(w),cl=RCL[w],br=fl&2,big=fl&8;
     const rbv=[hw,cl,RLN[w]||1,(fl&1)+(br?2:0)];
     const tp=TAPER.get(w),L_=S[(n-1)*6+3],TL_=Math.min(10,L_*0.45);
@@ -872,8 +867,8 @@ function buildRoadMeshes(){
       for(let k=0;k<n-1;k++){const a=base+2*k;b.idx.push(a,a+1,a+2,a+1,a+3,a+2)}
       return i0;
     };
-    const tb=get(t,'road');tb.ways.push(w);tb.tri.push(ribbon(tb,hw,0,rbv));
-    if(sw>0){const b=get(t,'walk');
+    if(mode&1){const tb=get(t,'road');tb.ways.push(w);tb.tri.push(ribbon(tb,hw,0,rbv))}
+    if((mode&1)&&sw>0){const b=get(t,'walk');
       for(const sd of[-1,1]){const base=b.p.length/3;
         for(let k=0;k<n;k++){const o=k*6,x=S[o],z=S[o+2],[hk]=hwAt(S[o+3],hw,RLN[w]||1),a=k>0?k-1:k,c=k<n-1?k+1:k;let tx=S[c*6]-S[a*6],tz=S[c*6+2]-S[a*6+2];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
           const j=S[o+4],up=j>0.06?1:j<-0.01?0:(j+0.01)/0.07,lift=-0.015+(WALKY-ROADY+0.015)*up,W=hk+sw;   // kerb ramps down inside junctions
@@ -882,11 +877,11 @@ function buildRoadMeshes(){
           for(const ax of[hk/W,hk/W,1,1])b.ra.push(ax*sd,S[o+3],S[o+4],S[o+5]);for(let q=0;q<4;q++)b.rb.push(W,cl,hk,0)}
         for(let k=0;k<n-1;k++){const a=base+4*k,q=a+4;b.idx.push(a,a+1,q+1,a,q+1,q,a+1,a+2,q+2,a+1,q+2,q+1,a+2,a+3,q+3,a+2,q+3,q+2)}}}
     const es=big&&ESPAN(w);
-    if(br){const rb_=get(t,'deck');for(const sd of[-1,1]){const base=rb_.p.length/3;
+    if((mode&2)&&br){const rb_=get(t,'deck');for(const sd of[-1,1]){const base=rb_.p.length/3;
       for(let k=0;k<n;k++){const o=k*6,x=S[o],y=S[o+1],z=S[o+2],a=k>0?k-1:k,c=k<n-1?k+1:k;let tx=S[c*6]-S[a*6],tz=S[c*6+2]-S[a*6+2];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
         const i_=hw+0.005,o_=hw+0.04,h_=big?0.1:0.085;for(const[d_,yy]of[[i_,y-0.01],[i_,y+h_],[o_,y+h_],[o_,y-0.03]])rb_.p.push(x-tz*d_*sd,yy,z+tx*d_*sd)}
       for(let k=0;k<n-1;k++){const a=base+4*k,q=a+4;rb_.idx.push(a,a+1,q+1,a,q+1,q,a+1,a+2,q+2,a+1,q+2,q+1,a+2,a+3,q+3,a+2,q+3,q+2)}}}
-    if(br&&(!big||es)){
+    if((mode&2)&&br&&(!big||es)){
       const db=get(t,'deck'),base=db.p.length/3,dep=es?0.55:0.32;
       for(let k=0;k<n;k++){const o=k*6,x=S[o],y=S[o+1],z=S[o+2],a=k>0?k-1:k,c=k<n-1?k+1:k;let tx=S[c*6]-S[a*6],tz=S[c*6+2]-S[a*6+2];const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
         for(const sd of[-1,1]){const vx=x-tz*(hw+0.05)*sd,vz=z+tx*(hw+0.05)*sd;db.p.push(vx,y+0.04,vz,vx,y-dep,vz)}
@@ -894,6 +889,22 @@ function buildRoadMeshes(){
       for(let k=0;k<n-1;k++){const a=base+4*k,b=a+4;
         db.idx.push(a,a+1,b+1,a,b+1,b, a+2,b+2,b+3,a+2,b+3,a+3, a+1,a+3,b+3,a+1,b+3,b+1)}
     }
+}
+// a phone builds a chunk's roads and pavements when you come near and frees them when you leave (the whole city's would not fit in its memory)
+function roadMeshesFor(t){const acc={},get=(_,k)=>acc[k]||(acc[k]={p:[],ra:[],rb:[],idx:[],ways:[],tri:[]});
+  for(const w of t.rways)roadWay(w,t,get,1);t.rw=[];
+  for(const[key,mat]of[['road',roadMat],['walk',walkMat]]){const b=acc[key];if(!b||!b.p.length)continue;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('ra',new THREE.Float32BufferAttribute(b.ra,4));g.setAttribute('rb',new THREE.Float32BufferAttribute(b.rb,4));
+    g.setIndex(b.idx);g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.userData={kind:key,ways:b.ways,tri:b.tri};if(key==='walk')noRay(m);
+    m.visible=!!t.vis;scene.add(m);t.meshes.push(m);t.rw.push(m)}}
+function buildRoadMeshes(){
+  const B=new Map();
+  const get=(t,k)=>{let b=t[k];if(!b){b=t[k]={p:[],ra:[],rb:[],idx:[],ways:[],tri:[]}}return b};
+  for(let w=0;w<NW;w++){
+    const fl=RFL[w];if(fl&4)continue;
+    const S=WS[w],n=WSN[w];if(n<2)continue;
+    const mid=((n/2)|0)*6,t=tileOf(S[mid],S[mid+2]);t.ways.push(w);(t.rways||(t.rways=[])).push(w);
+    roadWay(w,t,get,MOBILE?2:3)
   }
   for(const t of TILES.values()){
     for(const[key,mat,cast]of[['road',roadMat,false],['walk',walkMat,false],['deck',deckMat,true]]){const b=t[key];if(!b)continue;
@@ -1055,7 +1066,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.04,0.05,0.07)+diffuseColor.rgb*0.15
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.1+0.3*fract(vSeed*13.0)),roof*0.85);
 diffuseColor.rgb*=1.0-0.25*(1.0-smoothstep(0.0,0.25,vRel))*wall;
 lowGlow=band*mix(0.1,0.5,fract(vSeed*11.0));`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.0,0.75,0.45)*lowGlow*1.3*uNight;')};
-function bldLod(t,tol,minH,minA,cast){
+function bldLod(t,tol,minH,minA,cast,mat,ray){
   const P=[],TG=[],C=[],BI=[],RL=[],I=[];let v=0;
   for(const b of t.blds){let[xs,zs]=bldPoly(b);let A=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
     for(let k=0;k<xs.length;k++){const q=(k+1)%xs.length;A+=xs[k]*zs[q]-xs[q]*zs[k];x0=Math.min(x0,xs[k]);x1=Math.max(x1,xs[k]);z0=Math.min(z0,zs[k]);z1=Math.max(z1,zs[k])}
@@ -1070,7 +1081,7 @@ function bldLod(t,tol,minH,minA,cast){
   if(!v)return null;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(C),3,true));
   g.setAttribute('bi',new THREE.BufferAttribute(new Uint8Array(BI),2));g.setAttribute('rel',new THREE.Float32BufferAttribute(RL,1));g.setAttribute('tg',new THREE.BufferAttribute(new Int8Array(TG),2,true));
-  g.setIndex(I);g.computeBoundingSphere();const m=new THREE.Mesh(g,bldMatLo);m.castShadow=cast;m.receiveShadow=true;m.visible=false;noRay(m);scene.add(m);return m}
+  g.setIndex(I);g.computeBoundingSphere();const m=new THREE.Mesh(g,mat||bldMatLo);m.castShadow=cast;m.receiveShadow=true;m.visible=false;if(!ray)noRay(m);scene.add(m);return m}
 async function buildBuildings(){
   // underground stations come through the map data as buildings: leave them out (same centre and size as an OSM station footprint)
   const UGB=(TRN?.ugbld||[]).map(p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of p){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return[(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0]});
@@ -1086,7 +1097,7 @@ async function buildBuildings(){
   for(const t of TILES.values()){
     if(!t.blds.length)continue;
     let nv=0,ni=0;for(const b of t.blds){nv+=BCn[b]*2;ni+=BCn[b]*6+(BCn[b]-2)*3}
-    const P=new Float32Array(nv*3),TG=new Int8Array(nv*2),C=new Uint8Array(nv*3),BI=new Uint8Array(nv*2),RL=new Float32Array(nv),I=[];const triStart=[];
+    const GEO=!MOBILE;if(!GEO)nv=0;const P=new Float32Array(nv*3),TG=new Int8Array(nv*2),C=new Uint8Array(nv*3),BI=new Uint8Array(nv*2),RL=new Float32Array(nv),I=[];const triStart=[];
     let v=0;const R=mkRng(t.i*7919+t.j*104729);
     for(const b of t.blds){
       const s=BSt[b],n=BCn[b],xs=new Array(n),zs=new Array(n);let A=0;
@@ -1101,7 +1112,7 @@ async function buildBuildings(){
       let kind=BKd[b];const seed=(R()*255)|0;BSd[b]=seed;BGm[b]=gmin;const glass=(h>4.5&&kind!==1&&kind!==4&&R()<0.7)?1:0;BGl[b]=glass;
       col.copy(glass?pick(GLSC):(KPAL[kind]||COMC)[(R()*(KPAL[kind]||COMC).length)|0]).multiplyScalar(0.93+R()*0.12);
       const r8=col.r*255,g8=col.g*255,b8=col.b*255;BCol[b*3]=r8;BCol[b*3+1]=g8;BCol[b*3+2]=b8;
-      triStart.push(I.length/3);
+      if(GEO){triStart.push(I.length/3);
       for(let k=0;k<n;k++){
         const q=(k+1)%n,ex=xs[q]-xs[k],ez=zs[q]-zs[k],el=Math.hypot(ex,ez)||1;TG[v*2]=Math.round(ex/el*127);TG[v*2+1]=Math.round(ez/el*127);
         for(const[y,rl]of[[bot,bot-gmin],[top,top-gmin]]){P[v*3]=xs[k];P[v*3+1]=y;P[v*3+2]=zs[k];C[v*3]=r8;C[v*3+1]=g8;C[v*3+2]=b8;BI[v*2]=seed;BI[v*2+1]=kind+glass*8;RL[v]=rl;v++}
@@ -1109,11 +1120,12 @@ async function buildBuildings(){
       const v0=v-2*n;
       for(let k=0;k<n;k++){const q=(k+1)%n,a=v0+2*k,bb2=v0+2*q,c=bb2+1,d=a+1;I.push(bb2,c,a,c,d,a)}
       const tr=triangulate(xs,zs);
-      for(let k=0;k<tr.length;k+=3){let a=tr[k],bq=tr[k+1],c=tr[k+2];const cy=(zs[bq]-zs[a])*(xs[c]-xs[a])-(xs[bq]-xs[a])*(zs[c]-zs[a]);if(cy<0){const tt=bq;bq=c;c=tt}I.push(v0+2*a+1,v0+2*bq+1,v0+2*c+1)}
+      for(let k=0;k<tr.length;k+=3){let a=tr[k],bq=tr[k+1],c=tr[k+2];const cy=(zs[bq]-zs[a])*(xs[c]-xs[a])-(xs[bq]-xs[a])*(zs[c]-zs[a]);if(cy<0){const tt=bq;bq=c;c=tt}I.push(v0+2*a+1,v0+2*bq+1,v0+2*c+1)}}
       // collision grid
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<n;k++){x0=Math.min(x0,xs[k]);x1=Math.max(x1,xs[k]);z0=Math.min(z0,zs[k]);z1=Math.max(z1,zs[k])}
       for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const key=cellKey(i,j);let a=BGRID.get(key);if(!a)BGRID.set(key,a=[]);a.push(b)}
     }
+    if(!GEO){t.bldMesh=null;done+=t.blds.length;if(done%8000<t.blds.length){prog(0.4+0.3*done/NB);await tick()}continue}
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.BufferAttribute(P.subarray(0,v*3),3));
     g.setAttribute('color',new THREE.BufferAttribute(C.subarray(0,v*3),3,true));
@@ -6483,8 +6495,8 @@ for(let b=0;b<NB;b++){const s=BSt[b],n=BCn[b];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
 let VISR=700,AIRK=0,airFogOn=false;
 // up in the air the city is drawn further out, and a haze thickens with height so the edge of what is drawn fades into the sky (like fog hiding unloaded chunks)
 function airFog(dt){BFOG.value=scene.fog.density;const a=PL.boat&&PL.boat.air?PL.boat:PL.ride&&PL.ride.plane?PL.ride.plane:null,C=camera.position;
-  const alt=a?a.y-(landAt(a.x,a.z)<0.5?0:hAt(a.x,a.z)):Math.max(0,C.y-60);const k=smooth(3,30,alt);AIRK=lerp(AIRK,k,Math.min(1,dt*1.2));VISR=700+AIRK*450;
-  if(UGL||C.y<0)return;const base=0.00012+fogAmt*fogAmt*0.0026;if(AIRK>0.002){scene.fog.density=Math.max(base,lerp(base,1.55/VISR,AIRK));airFogOn=true}else if(airFogOn){scene.fog.density=base;airFogOn=false}}
+  const alt=a?a.y-(landAt(a.x,a.z)<0.5?0:hAt(a.x,a.z)):Math.max(0,C.y-60);const k=smooth(3,30,alt);AIRK=lerp(AIRK,k,Math.min(1,dt*1.2));VISR=MOBILE?330+AIRK*220:700+AIRK*450;
+  if(UGL||C.y<0)return;const base=0.00012+fogAmt*fogAmt*0.0026;if(AIRK>0.002||MOBILE){scene.fog.density=Math.max(base,MOBILE?1.3/VISR:0,lerp(base,1.55/VISR,AIRK));airFogOn=true}else if(airFogOn){scene.fog.density=base;airFogOn=false}}
 function rayClear(ex,ey,ez,tx,ty,tz){const dx=tx-ex,dz=tz-ez,L=Math.hypot(dx,dz),n=Math.ceil(L/1.4);
   for(let k=1;k<n;k++){const f=k/n,d=f*L;if(d<2||L-d<3)continue;const x=ex+dx*f,z=ez+dz*f,i=((x-TX0)/HGC)|0,j=((z-TZ0)/HGC)|0;if(i<0||j<0||i>=HGW||j>=HGH)continue;
     if(ROOF[j*HGW+i]>ey+(ty-ey)*f+0.05)return false}return true}
@@ -6509,16 +6521,31 @@ function icullAdd(o){const n=o.count,M=o.instanceMatrix.array.slice(0,n*16),Cl=o
 function icullBuild(e,C,R){const{o,n,M,Cl}=e,A=o.instanceMatrix.array,B=Cl?o.instanceColor.array:null,R2=R*R,x=C.x,y=C.y,z=C.z;let k=0;
   for(let i=0;i<n;i++){const j=i*16,dx=M[j+12]-x,dy=M[j+13]-y,dz=M[j+14]-z;if(dx*dx+dy*dy+dz*dz>R2)continue;A.set(M.subarray(j,j+16),k*16);if(B)B.set(Cl.subarray(i*3,i*3+3),k*3);k++}
   o.count=k;o.instanceMatrix.needsUpdate=true;if(B)o.instanceColor.needsUpdate=true;e.cx=x;e.cy=y;e.cz=z;e.Rq=R;e.dirty=false}
+// phones: build each chunk's streets and buildings as it comes into view (two a frame), free them well behind you
+function lazyTiles(){let bud=2;const R=VISR,R1=Math.min(R,380);
+  const kill=(t,m)=>{scene.remove(m);m.geometry.dispose();const i=t.meshes.indexOf(m);if(i>=0)t.meshes.splice(i,1)};
+  for(const t of tileList){const d=t.dist;
+    if(t.rways){if(!t.rw&&d<R+60){if(bud>0){bud--;roadMeshesFor(t)}}else if(t.rw&&d>R+150){for(const m of t.rw)kill(t,m);t.rw=null}}
+    if(!t.blds.length)continue;
+    if(!t.bldMesh&&d<170){if(bud>0){bud--;const m=bldLod(t,0,0,0,true,bldMat,true);if(m){m.userData={kind:'bld',blds:t.blds};t.bldMesh=m;t.meshes.push(m)}}}
+    else if(t.bldMesh&&d>240){kill(t,t.bldMesh);t.bldMesh=null}
+    if(!t.bldL1&&d>=120&&d<R1+60){if(bud>0){bud--;t.bldL1=bldLod(t,0.12,0,1,true)}}
+    else if(t.bldL1&&(d<90||d>R1+150)){kill(t,t.bldL1);t.bldL1=null}
+    if(!t.bldL2&&R>380&&d>=350&&d<R+60){if(bud>0){bud--;t.bldL2=bldLod(t,0.35,0.5,2,false)}}
+    else if(t.bldL2&&(d<320||d>R+150)){kill(t,t.bldL2);t.bldL2=null}}}
 function updateCulling(){if(ICULL.on)icullStep();
   const E=camera.position;
   for(const t of tileList){const d=Math.max(Math.abs(t.cx-E.x),Math.abs(t.cz-E.z));t.dist=d;if(d>VISR)t.occ=false}
+  if(MOBILE)lazyTiles();
   // test a batch of chunks per frame against the rooftop field
   for(let n=0;n<30&&tileList.length;n++){const t=tileList[occI=(occI+1)%tileList.length];if(t.dist>VISR||t.dist<TILE*1.1||INT.b>=0){t.occ=false;continue}
     if(t.top===undefined){let m=0;for(const b of t.blds)m=Math.max(m,BTop[b]);t.top=m}
     let vis=false;for(const fx of[0.1,0.5,0.9]){for(const fz of[0.1,0.5,0.9]){const x=t.cx+(fx-0.5)*TILE,z=t.cz+(fz-0.5)*TILE,y=Math.max(t.top,hAt(x,z)+0.3);if(rayClear(E.x,E.y,E.z,x,y,z)){vis=true;break}}if(vis)break}
     t.occ=!vis}
   for(const t of tileList){const v=t.dist<=VISR&&!t.occ;if(v!==t.vis){t.vis=v;for(const m of t.meshes)m.visible=v;if(t.treeFar)t.treeFar.visible=v&&!t.near?.visible;if(t.near&&!v)t.near.visible=false}
-    if(t.bldMesh){const L=t.dist<150?0:t.dist<380?1:2,l1=t.bldL1||t.bldMesh,l2=t.bldL2;t.bldMesh.visible=v&&(L===0||(L===1&&!t.bldL1));if(t.bldL1)t.bldL1.visible=v&&L===1;if(l2)l2.visible=v&&L===2}}
+    if(MOBILE){const L=t.dist<150?0:t.dist<380?1:2,want=[t.bldMesh,t.bldL1,t.bldL2][L],pick=want||(L===0?t.bldL1:L===1?(t.bldMesh||t.bldL2):t.bldL1);
+      for(const m of[t.bldMesh,t.bldL1,t.bldL2])if(m)m.visible=v&&m===pick}
+    else if(t.bldMesh){const L=t.dist<150?0:t.dist<380?1:2,l1=t.bldL1||t.bldMesh,l2=t.bldL2;t.bldMesh.visible=v&&(L===0||(L===1&&!t.bldL1));if(t.bldL1)t.bldL1.visible=v&&L===1;if(l2)l2.visible=v&&L===2}}
 }
 
 // =============== minimap and city map ===============
