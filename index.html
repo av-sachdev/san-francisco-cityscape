@@ -67,7 +67,22 @@ h1{font:700 22px/1 "DM Sans",sans-serif;margin:0;letter-spacing:-.2px;white-spac
 .ph-row{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #1c2029;font-size:13px}.ph-row small{display:block;color:#8a94a6;font-size:11px}.ph-row b{white-space:nowrap}.ph-row b.pos{color:#7fe08f}.ph-row b.neg{color:#ff8a7a}
 .ph-btn{display:block;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:0;background:#1d2330;color:#eef1f6;text-align:left;font-size:13px}.ph-btn:hover{background:#273043}.ph-btn:disabled{opacity:.45}
 #phBtn{position:fixed;right:18px;bottom:88px;z-index:6;width:42px;height:42px;border-radius:50%;padding:0;font-size:19px}
-#hpbar{display:none}#vitals{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}#vitals .vrow{display:flex;gap:8px;align-items:center}#cashNow{font:800 22px/1 'DM Sans',Arial,sans-serif;color:#7ee08a;text-shadow:0 2px 3px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}#wpn{font:700 11px/1 'DM Sans',Arial,sans-serif;padding:4px 8px;border-radius:10px;background:rgba(255,138,61,.9);color:#1a1208}#hpBig{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:rgba(21,27,43,.82);box-shadow:0 4px 14px rgba(0,0,0,.35)}#hpBig .hpI{color:#ff5a5a;font-size:16px;line-height:1}#hpBig .hpT{width:260px;height:12px;border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.2)}#hpBig .hpT i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fae5a,#7be08f);transition:width .25s}#hpBig.low .hpT i{background:linear-gradient(90deg,#c62f2f,#ff6a55)}#hpBig.low{animation:hpPulse 1s ease-in-out infinite}@keyframes hpPulse{50%{box-shadow:0 0 0 3px rgba(255,80,70,.55)}}#hpNum{font:800 13px/1 'DM Sans',Arial,sans-serif;color:#fff;min-width:26px;text-align:right;font-variant-numeric:tabular-nums}#jobHud{padding:4px 11px;border-radius:14px;background:rgba(21,27,43,.85);font:700 12px/1.2 'DM Sans',Arial,sans-serif;color:#fff}.cashFx{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:800 16px/1 'DM Sans',Arial,sans-serif;color:#7ee08a;text-shadow:0 2px 3px rgba(0,0,0,.8);white-space:nowrap;animation:cashUp 2.2s ease-out forwards}.cashFx.neg{color:#ff8a7a}@keyframes cashUp{0%{opacity:0;margin-bottom:0}15%{opacity:1}100%{opacity:0;margin-bottom:40px}}#shopDlg{max-width:420px;width:calc(100% - 32px);border:0;border-radius:18px;padding:18px 18px 14px;background:rgba(21,27,43,.97);color:#fff;font:14px/1.35 'DM Sans',Arial,sans-serif}#shopDlg::backdrop{background:rgba(0,0,0,.45)}#shopDlg h3{margin:0 0 4px;font-size:18px}#shopList{display:flex;flex-direction:column;gap:6px;margin:12px 0}#shopList button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-align:left}#shopList button b{color:#7ee08a}#shopList button:disabled b{color:#ff8a7a}#shopX{width:100%}@media (max-width:1150px){#vitals{bottom:64px}}@media (max-width:640px){#hpBig .hpT{width:150px}#cashNow{font-size:18px}}#wanted{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;color:#fff;text-align:center}#wanted .wStars{display:flex;gap:4px;font:900 30px/1 'DM Sans',Arial,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.65)}#wanted .wStars i{font-style:normal;color:rgba(255,255,255,.18);-webkit-text-stroke:1.2px rgba(0,0,0,.55);transition:color .2s}#wanted .wStars i.on{color:#ffd257}#wanted.seen .wStars i.on{animation:wFlash .5s steps(1) infinite}@keyframes wFlash{50%{color:#fff6d8}}#wanted .wMsg{font:700 11.5px/1.2 'DM Sans',Arial,sans-serif;padding:4px 11px;border-radius:20px;background:rgba(21,27,43,.8)}@media (max-width:640px){#wanted{top:64px}#wanted .wStars{font-size:22px}}
+#hpbar{display:none}#vitals{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}#vitals .vrow{display:flex;gap:8px;align-items:center}#cashNow{font:800 22px/1 'DM Sans',Arial,sans-serif;color:#7ee08a;text-shadow:0 2px 3px rgba(0,0,0,.75);font-variant-numeric:tabular-nums}#wpn{font:700 11px/1 'DM Sans',Arial,sans-serif;padding:4px 8px;border-radius:10px;background:rgba(255,138,61,.9);color:#1a1208}#hpBig{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;background:rgba(21,27,43,.82);box-shadow:0 4px 14px rgba(0,0,0,.35)}#hpBig .hpI{color:#ff5a5a;font-size:16px;line-height:1}#hpBig .hpT{width:260px;height:12px;border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.2)}#hpBig .hpT i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fae5a,#7be08f);transition:width .25s}#hpBig.low .hpT i{background:linear-gradient(90deg,#c62f2f,#ff6a55)}#hpBig.low{animation:hpPulse 1s ease-in-out infinite}
+#needs{display:flex;gap:8px}.need{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:12px;background:rgba(21,27,43,.82);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.need .nI{font-size:12px;line-height:1;width:15px;text-align:center}.need .nT{width:118px;height:7px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.need .nT i{display:block;height:100%;width:100%}#stam .nT i{background:linear-gradient(90deg,#3aa0ff,#8fd3ff)}#stam.lock .nT i{background:linear-gradient(90deg,#6f7484,#a3a7b5)}#stam.lock{opacity:.85}
+#hung .nT i{background:linear-gradient(90deg,#e0862c,#ffc266);transition:width .4s}#hung.low{animation:hpPulse 1s ease-in-out infinite}#hung.low .nT i{background:linear-gradient(90deg,#c62f2f,#ff6a55)}
+#hotbar .slot .fe{font-size:19px;line-height:20px;height:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#shopDlg{max-height:calc(100vh - 32px);overflow-y:auto}#shopDlg.store{max-width:540px}
+#shopList .cats{position:sticky;top:-18px;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:-4px 0 2px;background:rgb(21,27,43);scrollbar-width:none}
+#shopList .cats button{flex:none;display:block;min-height:0;padding:7px 13px;border-radius:999px;font:700 12.5px/1 'DM Sans',sans-serif;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.14)}
+#shopList h4{margin:12px 2px 2px;font:800 11.5px/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#ffcf80}
+#shopList .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+#shopList .row .ic{flex:none;width:30px;text-align:center;font-size:22px;line-height:1}#shopList .row .ic svg{width:30px;height:18px;fill:#e8eaf2}
+#shopList .row .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#shopList .row .nm small{color:rgba(220,224,236,.65);font-size:12px;line-height:1.25}
+#shopList .row .pr{flex:none;color:#7ee08a;font-weight:800}#shopList .row .pr.no{color:#ff8a7a}
+#shopList .row .buy{flex:none;display:block;min-height:0;padding:8px 15px;border-radius:10px;background:#ffcf5c;color:#1c1d2b;font:800 13.5px/1 'DM Sans',sans-serif;border:0;cursor:pointer}
+#shopList .row .buy:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.55);cursor:default}@keyframes hpPulse{50%{box-shadow:0 0 0 3px rgba(255,80,70,.55)}}#hpNum{font:800 13px/1 'DM Sans',Arial,sans-serif;color:#fff;min-width:26px;text-align:right;font-variant-numeric:tabular-nums}#jobHud{padding:4px 11px;border-radius:14px;background:rgba(21,27,43,.85);font:700 12px/1.2 'DM Sans',Arial,sans-serif;color:#fff}.cashFx{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:800 16px/1 'DM Sans',Arial,sans-serif;color:#7ee08a;text-shadow:0 2px 3px rgba(0,0,0,.8);white-space:nowrap;animation:cashUp 2.2s ease-out forwards}.cashFx.neg{color:#ff8a7a}@keyframes cashUp{0%{opacity:0;margin-bottom:0}15%{opacity:1}100%{opacity:0;margin-bottom:40px}}#shopDlg{max-width:420px;width:calc(100% - 32px);border:0;border-radius:18px;padding:18px 18px 14px;background:rgba(21,27,43,.97);color:#fff;font:14px/1.35 'DM Sans',Arial,sans-serif}#shopDlg::backdrop{background:rgba(0,0,0,.45)}#shopDlg h3{margin:0 0 4px;font-size:18px}#shopList{display:flex;flex-direction:column;gap:6px;margin:12px 0}#shopList button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-align:left}#shopList button b{color:#7ee08a}#shopList button:disabled b{color:#ff8a7a}#shopX{width:100%}@media (max-width:1150px){#vitals{bottom:64px}}@media (max-width:640px){#hpBig .hpT{width:150px}.need .nT{width:62px}#cashNow{font-size:18px}}#wanted{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;color:#fff;text-align:center}#wanted .wStars{display:flex;gap:4px;font:900 30px/1 'DM Sans',Arial,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.65)}#wanted .wStars i{font-style:normal;color:rgba(255,255,255,.18);-webkit-text-stroke:1.2px rgba(0,0,0,.55);transition:color .2s}#wanted .wStars i.on{color:#ffd257}#wanted.seen .wStars i.on{animation:wFlash .5s steps(1) infinite}@keyframes wFlash{50%{color:#fff6d8}}#wanted .wMsg{font:700 11.5px/1.2 'DM Sans',Arial,sans-serif;padding:4px 11px;border-radius:20px;background:rgba(21,27,43,.8)}@media (max-width:640px){#wanted{top:64px}#wanted .wStars{font-size:22px}}
 #wanted[hidden]{display:none}
 /* top right: time of day and round buttons */
 #top{position:fixed;top:16px;right:16px;display:flex;gap:8px;z-index:6;align-items:center}
@@ -175,7 +190,7 @@ output{color:var(--ink);font-weight:600}
 html:has(body.touch),body.touch{overscroll-behavior:none}body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch #c,body.touch #tc,body.touch .tb{touch-action:none}
 body.touch #shopDlg{max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px 14px 10px}
-body.touch #shopList{margin:8px 0}body.touch #shopList button{min-height:46px;font-size:15px}
+body.touch #shopList{margin:8px 0}body.touch #shopList>button{min-height:46px;font-size:15px}body.touch .need .nT{width:70px}body.touch #shopList .row .buy{padding:11px 16px}body.touch #shopList .cats{top:-14px}
 body.touch #shopX{min-height:44px;width:100%}
 body.touch #tc{display:block}body.touch #tc[hidden],.tb[hidden]{display:none}
 #joy{position:fixed;left:calc(34px + env(safe-area-inset-left));bottom:34px;width:124px;height:124px;margin:0;border-radius:50%;z-index:6;pointer-events:none;
@@ -282,7 +297,7 @@ body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100
   <div id="stat">4:48 PM · Normal traffic</div>
   <div id="hotbar" role="toolbar" aria-label="Inventory, keys 1 to 6"></div>
 </div>
-<div id="scope" hidden aria-hidden="true"><i></i></div><div id="phone" hidden role="dialog" aria-label="Phone"><div class="ph-bar"><span id="phClock">12:00</span><span id="phCash">$0</span></div><div id="phBody"></div><div class="ph-nav"><button id="phBack" aria-label="Back">‹</button><button id="phHome" aria-label="Home screen">○</button><button id="phX" aria-label="Put the phone away">×</button></div></div><button id="phBtn" class="glass" aria-label="Phone (T)" title="Phone (T)">📱</button><div id="vitals"><div id="jobHud" hidden></div><div class="vrow"><span id="cashNow">$0</span><span id="wpn" hidden>⚡ Blaster</span></div><div id="hpBig" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="hpI" aria-hidden="true">♥</span><div class="hpT"><i></i></div><b id="hpNum">100</b></div></div>
+<div id="scope" hidden aria-hidden="true"><i></i></div><div id="phone" hidden role="dialog" aria-label="Phone"><div class="ph-bar"><span id="phClock">12:00</span><span id="phCash">$0</span></div><div id="phBody"></div><div class="ph-nav"><button id="phBack" aria-label="Back">‹</button><button id="phHome" aria-label="Home screen">○</button><button id="phX" aria-label="Put the phone away">×</button></div></div><button id="phBtn" class="glass" aria-label="Phone (T)" title="Phone (T)">📱</button><div id="vitals"><div id="jobHud" hidden></div><div class="vrow"><span id="cashNow">$0</span><span id="wpn" hidden>⚡ Blaster</span></div><div id="hpBig" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="hpI" aria-hidden="true">♥</span><div class="hpT"><i></i></div><b id="hpNum">100</b></div><div id="needs"><div id="stam" class="need" role="meter" aria-label="Sprint" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Sprint: 10 s, recharges in 5 s"><span class="nI" aria-hidden="true">⚡</span><div class="nT"><i id="stBar"></i></div></div><div id="hung" class="need" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Hunger: eat food from store counters"><span class="nI" aria-hidden="true">🍔</span><div class="nT"><i id="huBar"></i></div></div></div></div>
 <dialog id="shopDlg"><h3 id="shopT"></h3><p id="shopSub" class="dim"></p><div id="shopList"></div><button id="shopX" class="ghost">Close</button></dialog>
 <div id="wanted" hidden aria-live="polite"><div class="wStars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><div class="wMsg"></div></div>
 <div id="top">
@@ -318,12 +333,12 @@ body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100
   <h2>Explore San Francisco</h2><button class="x" id="hX" aria-label="Close">×</button>
   <p class="lead">The whole city from real map data. Walk in, drive, ride the trains, and stay on the right side of the law.</p>
   <dl id="keys">
-    <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk and turn · Shift to run · Space to jump</dd>
+    <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk and turn · Shift to run (10 s, then it recharges) · Space to jump</dd>
     <dt><kbd>Click</kbd></dt><dd>Lock the mouse to look around · click again or <kbd>F</kbd> to punch</dd>
     <dt><kbd>E</kbd></dt><dd>Get in a car, board a bus or train, hide in a bush</dd>
     <dt><kbd>V</kbd></dt><dd>First person view</dd>
     <dt><kbd>M</kbd></dt><dd>City map: click anywhere to go there</dd>
-    <dt><kbd>1</kbd>–<kbd>6</kbd> <kbd>Q</kbd> <kbd>R</kbd> <kbd>B</kbd></dt><dd>Inventory slots in the top-left: 1 is your hands, 2 to 6 hold weapons in the order you got them · Q cycles · R reloads · a baton or taser at any store counter (B); guns, ammunition, scopes, extended magazines and suppressors only at gun shops (red pistol on the map) · hold the right mouse button to aim through a scope</dd>
+    <dt><kbd>1</kbd>–<kbd>6</kbd> <kbd>Q</kbd> <kbd>R</kbd> <kbd>B</kbd></dt><dd>Inventory slots in the top-left: 1 is your hands, 2 to 6 hold weapons and food in the order you got them (food stacks up to 20 a slot; click or F eats one) · Q cycles weapons · R reloads · food, a baton or a taser at any store counter (E or B to buy); guns, ammunition, scopes, extended magazines and suppressors only at gun shops (red pistol on the map) · hold the right mouse button to aim through a scope</dd>
     <dt>$</dt><dd>Earn cash at delivery depots and taxi stands; buy cars at dealerships and homes with a For Sale sign. Rob registers and knocked-out people if you dare</dd>
     <dt><kbd>F</kbd> <kbd>R</kbd> <kbd>X</kbd></dt><dd>In a fighter jet: blasters (or click), barrel launcher, flares</dd>
     <dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Release the mouse and pause the game</dd>
@@ -364,7 +379,7 @@ body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100
 <div id="spd" class="pane" hidden></div>
 <button id="prompt" hidden></button>
 <div id="tc" aria-hidden="true"><div id="joy"><i id="joyK"></i></div>
-  <button id="tAtk" class="tb big" aria-label="Attack">✊</button><button id="tJump" class="tb" aria-label="Jump">⤒</button><button id="tUse" class="tb act" aria-label="Action" hidden></button><button id="tBuy" class="tb act" aria-label="Buy weapons" hidden>Buy weapons</button>
+  <button id="tAtk" class="tb big" aria-label="Attack">✊</button><button id="tJump" class="tb" aria-label="Jump">⤒</button><button id="tUse" class="tb act" aria-label="Action" hidden></button><button id="tBuy" class="tb act" aria-label="Buy" hidden>Buy</button>
   <button id="tR" class="tb sm" aria-label="Reload or use">R</button><button id="tCam" class="tb sm" aria-label="Switch camera">👁</button><button id="tDn" class="tb sm" aria-label="Dive" hidden>⤓</button></div>
 <div id="modes" class="glass" role="group" aria-label="View"><button id="mFoot" aria-pressed="true">On foot</button><button id="mFP" aria-pressed="false">First person</button><button id="mMap" aria-pressed="false">Map</button></div>
 <div id="mapdlg" hidden><canvas id="bigmap" aria-label="City map: click to set a destination"></canvas><div id="legend" class="glass" role="group" aria-label="Map markers"></div><button id="mapX" aria-label="Close map">×</button><div id="mapZ" class="glass" role="group" aria-label="Map zoom"><button id="mzIn" aria-label="Zoom in">+</button><button id="mzOut" aria-label="Zoom out">−</button><button id="mzFit" aria-label="Show the whole map">⤢</button></div><p id="maphint">Click to set a destination · Scroll, double-click or + − to zoom, drag to move · Shift+click to go there · Right-click to clear</p></div>
@@ -2532,7 +2547,7 @@ function cabStep(dt){const tr=PL.ride,C=PL.cab,P=PEDS[0],L=C.L;const F=cabFrame(
   if(C.seat!=null){const s=L.seats[C.seat];if(keys.KeyW||keys.ArrowUp){cabStand();return}const[x,z]=cabW(F,s[0],s[1]);
     PL.x=x;PL.z=z;PL.y=F.y+s[3]-SITH;PL.yaw=F.yaw+s[2];P.x=x;P.z=z;P.y=PL.y;P.yaw=PL.yaw;P.sit=1;P.amp=0;P.pitch=0;P.piv=0;return}
   P.sit=0;const fw=mapOpen?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=mapOpen?0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;if(PLK||TOUCH.on){strafe=turn;turn=0}
-  const fast=keys.ShiftLeft||keys.ShiftRight;PL.tv=(PL.tv||0)+(turn*2.6-(PL.tv||0))*Math.min(1,dt*9);C.ly-=PL.tv*dt;
+  const fast=sprintGate(keys.ShiftLeft||keys.ShiftRight,fw>0,dt);PL.tv=(PL.tv||0)+(turn*2.6-(PL.tv||0))*Math.min(1,dt*9);C.ly-=PL.tv*dt;
   const target=fw>0?(fast?0.5:0.3):fw<0?-0.14:0;PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*2);PL.sst=(PL.sst||0)+clamp(strafe*0.24-(PL.sst||0),-dt*2.6,dt*2.6);
   const fx=Math.sin(C.ly),fz=Math.cos(C.ly);let nx=C.lx+(fx*PL.spd-fz*PL.sst)*dt,nz=C.lz+(fz*PL.spd+fx*PL.sst)*dt;
   nx=clamp(nx,-L.hw+0.025,L.hw-0.025);nz=clamp(nz,L.z0+0.03,L.z1-0.03);
@@ -3419,7 +3434,7 @@ function ferryWalk(dt){const f=PL.fer,P=PEDS[0];PL.yaw+=f.dyaw;P.sit=0;P.drive=0
   if(PL.ferHelm){const[x,z]=ferryToWorld(f,FD.helm[0],FD.helm[1]-0.03);PL.fl=[FD.helm[0],FD.UD,FD.helm[1]-0.03];PL.x=x;PL.z=z;PL.y=f.y+FD.UD;PL.yaw=f.yaw;
     P.x=PL.x;P.y=PL.y;P.z=PL.z;P.yaw=f.yaw;P.amp=0;P.punch=0;P.guard=0;P.pitch=0;$('#spd').hidden=false;$('#spd').textContent=Math.round(Math.abs(f.v)*36)+' km/h · '+Math.round(Math.abs(f.v)*19.4)+' knots';return}
   const fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;if(mapOpen){turn=0}
-  if(PLK||TOUCH.on){strafe=turn;turn=0}const fast=keys.ShiftLeft||keys.ShiftRight,f2=mapOpen?0:fw;
+  if(PLK||TOUCH.on){strafe=turn;turn=0}const fast=sprintGate(keys.ShiftLeft||keys.ShiftRight,!mapOpen&&(fw>0||strafe!==0),dt),f2=mapOpen?0:fw;
   PL.tv=(PL.tv||0)+(turn*2.6-(PL.tv||0))*Math.min(1,dt*9);PL.yaw-=PL.tv*dt;
   const target=f2>0?(fast?0.85:0.4):f2<0?-0.18:0;PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*2);PL.sst=(PL.sst||0)+clamp(strafe*(fast?0.5:0.3)-(PL.sst||0),-dt*2.6,dt*2.6);
   const fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw),dx=fx*PL.spd*dt-fz*PL.sst*dt,dz=fz*PL.spd*dt+fx*PL.sst*dt,c=Math.cos(f.yaw),s_=Math.sin(f.yaw),ldx=dx*c-dz*s_,ldz=dx*s_+dz*c;
@@ -3884,6 +3899,12 @@ function armHitAir(x,y,z,r,dmg){for(const a of AIR){if(a===PL.boat||a.mode==='wr
       if(a.ahp<=0){acBoom(a.x,a.y,a.z,true);a.ai=null;crashPlane(a,landAt(a.x,a.z)<0.5);toast('You destroyed the '+(a.name||a.def.name));if(!WANT.inc||WANT.inc.done)startWanted('planetheft');WANT.lvl=5}return true}}return false}
 
 // =============== money: the cash you carry, what you own, honest work, and the other kind
+// food sold at store counters: h = hunger it fills (of 100), s = also refills sprint
+const FOOD={apple:{n:'Apple',c:'fruit',p:2,h:8,e:'🍎'},banana:{n:'Banana',c:'fruit',p:2,h:10,e:'🍌'},orange:{n:'Orange',c:'fruit',p:2,h:9,e:'🍊'},grapes:{n:'Grapes',c:'fruit',p:4,h:14,e:'🍇'},berries:{n:'Strawberries',c:'fruit',p:5,h:12,e:'🍓'},
+  carrot:{n:'Carrot',c:'veg',p:1,h:6,e:'🥕'},broc:{n:'Broccoli',c:'veg',p:2,h:8,e:'🥦'},corn:{n:'Corn on the cob',c:'veg',p:3,h:12,e:'🌽'},salad:{n:'Salad bowl',c:'veg',p:7,h:24,e:'🥗'},
+  pretzel:{n:'Pretzel',c:'snack',p:2,h:9,e:'🥨'},cookie:{n:'Cookie',c:'snack',p:2,h:8,e:'🍪'},choc:{n:'Chocolate bar',c:'snack',p:3,h:12,e:'🍫'},donut:{n:'Donut',c:'snack',p:3,h:14,e:'🍩'},
+  pizza:{n:'Pizza slice',c:'meal',p:5,h:28,e:'🍕'},sandwich:{n:'Sandwich',c:'meal',p:8,h:35,e:'🥪'},burger:{n:'Burger',c:'meal',p:9,h:45,e:'🍔'},burrito:{n:'Mission burrito',c:'meal',p:11,h:55,e:'🌯'},sushi:{n:'Sushi box',c:'meal',p:14,h:40,e:'🍣'},
+  water:{n:'Bottle of water',c:'drink',p:1,h:3,e:'💧',s:1},juice:{n:'Orange juice',c:'drink',p:3,h:8,e:'🧃',s:1},soda:{n:'Soda',c:'drink',p:2,h:5,e:'🥤',s:1},coffee:{n:'Coffee',c:'drink',p:4,h:4,e:'☕',s:1}};
 const ECON=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('sfEcon')||'{}')}catch(e){}if(!d||typeof d!=='object')d={};
   const o=Object.assign({cash:250,homes:[],cars:[],jobs:0},d);o.cash=Number.isFinite(+o.cash)?Math.max(0,Math.round(+o.cash)):250;
   const G=['baton','taser','pistol','smg','shotgun','rifle','sniper'],OLD={zapper:'taser',blaster:'pistol',cannon:'shotgun'};
@@ -3891,7 +3912,10 @@ const ECON=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('sfEcon')||'{}')
   const u=o.up&&typeof o.up==='object'?o.up:{};o.up={scope:!!u.scope,mag:!!u.mag,quiet:!!u.quiet};delete o.blaster;delete o.rapid;
   const am=o.ammo&&typeof o.ammo==='object'?o.ammo:{};o.ammo={};for(const g of o.guns){const a=am[g]||{};o.ammo[g]={m:Math.max(0,a.m|0),r:Math.max(0,a.r??60)|0}}
   o.hist=Array.isArray(o.hist)?o.hist.filter(h=>h&&Number.isFinite(h.n)).slice(0,150):[];
-  o.homes=Array.isArray(o.homes)?o.homes.filter(h=>typeof h==='string').slice(0,20):[];o.cars=Array.isArray(o.cars)?o.cars.filter(c=>c&&typeof c.ty==='string').slice(0,12):[];return o})();
+  o.homes=Array.isArray(o.homes)?o.homes.filter(h=>typeof h==='string').slice(0,20):[];o.cars=Array.isArray(o.cars)?o.cars.filter(c=>c&&typeof c.ty==='string').slice(0,12):[];
+  o.food=Array.isArray(o.food)?o.food.filter(q=>q&&FOOD[q.f]&&q.n>0&&typeof q.k==='string').map(q=>({k:q.k,f:q.f,n:Math.min(20,q.n|0)})):[];o.fk=Math.max(o.fk|0,...o.food.map(q=>+q.k.slice(1)||0));
+  o.hunger=Number.isFinite(+o.hunger)?Math.max(0,Math.min(100,+o.hunger)):100;
+  const okT=t=>o.guns.includes(t)||o.food.some(q=>q.k===t);o.ord=Array.isArray(o.ord)?[...new Set(o.ord.filter(okT))]:[];for(const g of o.guns)if(!o.ord.includes(g))o.ord.push(g);for(const q of o.food)if(!o.ord.includes(q.k))o.ord.push(q.k);return o})();
 const econSave=()=>{try{localStorage.setItem('sfEcon',JSON.stringify(ECON))}catch(e){}};
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 function addCash(n,why){ECON.cash=Math.max(0,Math.round(ECON.cash+n));ECON.hist.unshift({n:Math.round(n),w:why||'',b:ECON.cash,d:Date.now(),g:tod});if(ECON.hist.length>150)ECON.hist.length=150;econSave();if(PHONE.open&&PHONE.app==='bank')phoneShow('bank');vitalsHUD();const v=$('#vitals');if(!v)return;
@@ -3979,22 +4003,41 @@ const UPG={scope:{n:'Scope',p:350,d:'Hold the right mouse button to zoom in and 
 const magOf=id=>{const W=WEAP[id];return W.mag>1&&ECON.up.mag?Math.round(W.mag*1.5):W.mag};
 function buyWeapon(id){const W=WEAP[id];if(ECON.guns.includes(id)){toast('You already have a '+W.n.toLowerCase());return}
   if(ECON.cash<W.p){toast('Not enough cash · a '+W.n.toLowerCase()+' costs '+money(W.p));return}
-  addCash(-W.p,W.n.toLowerCase());ECON.guns.push(id);if(!W.melee)ECON.ammo[id]={m:magOf(id),r:magOf(id)*3};econSave();PL.wpn=id;
+  addCash(-W.p,W.n.toLowerCase());ECON.guns.push(id);ECON.ord.push(id);if(!W.melee)ECON.ammo[id]={m:magOf(id),r:magOf(id)*3};econSave();PL.wpn=id;
   toast('You bought a '+W.n.toLowerCase()+' · Q to draw it'+(W.melee?', then hit with click or F':', click or F to fire, R to reload'))}
 function buyAmmo(id){const W=WEAP[id],[n,p]=W.box;if(ECON.cash<p)return;addCash(-p,W.n.toLowerCase()+' ammunition');const a=ECON.ammo[id]||(ECON.ammo[id]={m:0,r:0});a.r+=n;econSave();vitalsHUD();toast(n+' rounds for your '+W.n.toLowerCase())}
 function buyUpgrade(k){const U=UPG[k];if(ECON.up[k]||ECON.cash<U.p)return;addCash(-U.p,U.n.toLowerCase());ECON.up[k]=true;econSave();vitalsHUD();toast(U.n+' fitted · '+U.d)}
 const wItem=id=>{const W=WEAP[id];return{n:W.n+' · '+W.d,p:W.p,f:()=>buyWeapon(id)}};
 const ammoItems=shop=>WORDER.filter(id=>ECON.guns.includes(id)&&!WEAP[id].melee&&(shop==='gun'||WEAP[id].shop==='store')).map(id=>({n:'Ammunition: '+WEAP[id].box[0]+' rounds for your '+WEAP[id].n.toLowerCase()+' (you have '+((ECON.ammo[id]?.m||0)+(ECON.ammo[id]?.r||0))+')',p:WEAP[id].box[1],f:()=>buyAmmo(id)}));
-function storeWeapons(){if(!nearCounter(0.22))return;const it=WORDER.filter(id=>WEAP[id].shop==='store'&&!ECON.guns.includes(id)).map(wItem).concat(ammoItems('store'));
-  if(!it.length){toast('Nothing more here · guns and attachments are sold at gun shops (red pistol on the map)');return}
-  shopOpen('Store counter','You have '+money(ECON.cash)+'. Guns, ammunition and attachments are only sold at gun shops (red pistol on the map).',it)}
+const SCATS=[['fruit','Fruit'],['veg','Vegetables'],['snack','Snacks'],['meal','Meals'],['drink','Drinks'],['wpn','Weapons'],['ammo','Ammunition']];
+const foodHave=id=>ECON.food.reduce((a,q)=>a+(q.f===id?q.n:0),0);
+function buyFood(id){const F=FOOD[id];if(ECON.cash<F.p){toast('Not enough cash');return}let q=ECON.food.find(x=>x.f===id&&x.n<20);
+  if(!q){q={k:'f'+(++ECON.fk),f:id,n:0};ECON.food.push(q);ECON.ord.push(q.k)}q.n++;addCash(-F.p,F.n.toLowerCase());
+  const sl=slotsNow().findIndex(S=>S.ids.includes(q.k));toast(F.n+' · you have '+foodHave(id)+(sl>0?' · slot '+(sl+1):''))}
+function storeMenu(){if(!nearCounter(0.22))return;const D=$('#shopDlg'),L=$('#shopList');D.classList.add('store');$('#shopT').textContent='Store counter';
+  const draw=()=>{const top=D.scrollTop,rows=[];
+    for(const[id,F]of Object.entries(FOOD)){const h=foodHave(id);rows.push({c:F.c,ic:F.e,n:F.n,d:'+'+F.h+' hunger'+(F.s?' · refills sprint':'')+(h?' · you have '+h:''),p:F.p,f:()=>buyFood(id)})}
+    for(const id of WORDER){const W=WEAP[id];if(W.shop!=='store')continue;const own=ECON.guns.includes(id);rows.push({c:'wpn',svg:ICON[id],n:W.n,d:W.d,p:W.p,own,f:()=>buyWeapon(id)});
+      if(own&&!W.melee)rows.push({c:'ammo',svg:ICON[id],n:W.box[0]+' rounds for your '+W.n.toLowerCase(),d:'You have '+((ECON.ammo[id]?.m||0)+(ECON.ammo[id]?.r||0)),p:W.box[1],f:()=>buyAmmo(id)})}
+    $('#shopSub').textContent='You have '+money(ECON.cash)+'. Food stacks up to 20 in one inventory slot: pick it with its number (or tap it), then '+(TOUCH.on?'the big button':'click or F')+' eats one. Guns are sold at gun shops.';
+    let h='<div class="cats">'+SCATS.filter(([c])=>rows.some(r=>r.c===c)).map(([c,n])=>'<button type="button" data-c="'+c+'">'+n+'</button>').join('')+'</div>';
+    for(const[c,n]of SCATS){const rs=rows.filter(r=>r.c===c);if(!rs.length)continue;h+='<h4 id="sc-'+c+'">'+n+'</h4>';
+      for(const r of rs){const k=rows.indexOf(r),poor=ECON.cash<r.p;h+='<div class="row"><span class="ic" aria-hidden="true">'+(r.svg?'<svg viewBox="0 0 34 20">'+r.svg+'</svg>':r.ic)+'</span><span class="nm"><b>'+r.n+'</b><small>'+r.d+'</small></span><span class="pr'+(poor&&!r.own?' no':'')+'">'+money(r.p)+'</span><button type="button" class="buy" data-k="'+k+'"'+(r.own||poor?' disabled':'')+' aria-label="Buy '+r.n+'">'+(r.own?'Owned':'Buy')+'</button></div>'}}
+    L.innerHTML=h;D.scrollTop=top;
+    L.onclick=e=>{const c=e.target.closest('.cats button');if(c){const t=$('#sc-'+c.dataset.c);if(t)D.scrollTo({top:t.offsetTop-52,behavior:'smooth'});return}
+      const b=e.target.closest('.buy');if(b&&!b.disabled){rows[+b.dataset.k].f();draw()}}};
+  draw();for(const k in keys)keys[k]=false;if(document.pointerLockElement){GP.intent=true;try{document.exitPointerLock()}catch(e){}}if(!D.open)try{D.showModal()}catch(e){D.setAttribute('open','')}}
+const storeWeapons=()=>storeMenu();
+$('#shopDlg').addEventListener('close',()=>{const D=$('#shopDlg');D.classList.remove('store');$('#shopList').onclick=null});
 function openGun(s){const it=WORDER.filter(id=>!ECON.guns.includes(id)).map(wItem).concat(ammoItems('gun'));
   for(const k in UPG)if(!ECON.up[k])it.push({n:'Attachment: '+UPG[k].n+' · '+UPG[k].d,p:UPG[k].p,f:()=>buyUpgrade(k)});
   if(!it.length){toast('You have everything '+s.n.split(' · ')[0]+' sells');return}
   shopOpen(s.n,'You have '+money(ECON.cash)+'. Keys 1–6 pick from your inventory (top-left), click or F fires, R reloads.',it)}
 // inventory: six slots in the top-left; 1–6 select, pressing the same number again switches within a slot
 // slot 1 is your hands; 2 to 6 fill in the order you got things (a sixth weapon and beyond share slot 6)
-function slotsNow(){const g=ECON.guns.filter(id=>WEAP[id]),S=[{n:'Hands',ids:[null]}];for(let i=0;i<5;i++)S.push({n:'Empty',ids:i<4?(g[i]?[g[i]]:[]):g.slice(4)});return S}
+const stk=k=>k?ECON.food.find(q=>q.k===k):null;
+function heldNow(){return PL.armed?PL.wpn:(PL.food&&stk(PL.food)?PL.food:null)}
+function slotsNow(){const g=ECON.ord.filter(t=>WEAP[t]?ECON.guns.includes(t):stk(t)),S=[{n:'Hands',ids:[null]}];for(let i=0;i<5;i++)S.push({n:'Empty',ids:i<4?(g[i]?[g[i]]:[]):g.slice(4)});return S}
 const ICON={null:'<path d="M12 18c-3 0-5-2-5-5V8c0-1 .8-1.6 1.6-1.6S10 7 10 8V5c0-1 .8-1.6 1.6-1.6s1.5.6 1.5 1.6V4c0-1 .8-1.6 1.6-1.6s1.6.6 1.6 1.6v1c0-1 .8-1.6 1.6-1.6s1.5.6 1.5 1.6v1.5c0-.9.7-1.5 1.5-1.5s1.5.6 1.5 1.5V12c0 3.5-2.5 6-6 6z" transform="translate(5 0) scale(.95)"/>',
  baton:'<path d="M3 11.5 30 6.5l1.2 2.4L4 14z"/><rect x="25" y="3" width="2" height="9" rx="1" transform="rotate(-10 26 7)"/>',
  taser:'<path d="M6 6h20l2 2v4H17l-2 7h-5l1.5-7H6z"/><path d="M28 9h4v2h-4z" fill-opacity=".7"/>',
@@ -4005,27 +4048,29 @@ const ICON={null:'<path d="M12 18c-3 0-5-2-5-5V8c0-1 .8-1.6 1.6-1.6S10 7 10 8V5c
  sniper:'<path d="M1 10l7-2h25v2H18l-2 2h-3l-4 4-3-1 4-4H1z"/><rect x="12" y="4" width="11" height="3.2" rx="1.4"/><path d="M15 7h1.5v1.2H15zM20 7h1.5v1.2H20z"/>'};
 let hbKey='';
 function hotbarHUD(){const el=$('#hotbar');if(!el)return;const busy=!!(PL.car||PL.boat||PL.ride||PL.fer||PL.swim);el.hidden=busy;if(busy)return;
-  const cur=PL.armed?PL.wpn:null,own=ECON.guns;let key=cur+'|'+(PL.reloadT>0);
-  key+='|'+ECON.guns.join(',');const parts=slotsNow().map((S,i)=>{const have=S.ids,pick=have.includes(cur)?cur:have[0];
-    const a=pick?ECON.ammo[pick]:null,q=pick===undefined?'':pick===null?'Fists':WEAP[pick].melee?'':a?(cur===pick&&PL.reloadT>0?'…':a.m+'/'+a.r):'';key+='|'+pick+q;
-    return{i,S,have,pick,q}});
+  const cur=heldNow();let key=cur+'|'+(PL.reloadT>0)+'|'+ECON.ord.join(',');
+  const parts=slotsNow().map((S,i)=>{const have=S.ids,pick=have.includes(cur)?cur:have[0],F=stk(pick);
+    const a=pick&&!F?ECON.ammo[pick]:null,q=pick===undefined?'':pick===null?'Fists':F?'×'+F.n:WEAP[pick].melee?'':a?(cur===pick&&PL.reloadT>0?'…':a.m+'/'+a.r):'';key+='|'+pick+q;
+    return{i,have,pick,q,F}});
   if(key===hbKey)return;hbKey=key;
-  el.innerHTML=parts.map(({i,S,have,pick,q})=>{const on=pick!==undefined&&pick===cur,lbl=pick===undefined?'Empty':pick===null?'Hands':WEAP[pick].n;
+  el.innerHTML=parts.map(({i,have,pick,q,F})=>{const on=pick!==undefined&&pick===cur,lbl=pick===undefined?'Empty':pick===null?'Hands':F?FOOD[F.f].n+' ×'+F.n:WEAP[pick].n;
     return '<button class="slot'+(on?' on':'')+(pick===undefined?' empty':'')+'" data-s="'+i+'" title="'+lbl+' ('+(i+1)+')" aria-label="'+(i+1)+': '+lbl+'"'+(on?' aria-pressed="true"':'')+'><span class="k">'+(i+1)+'</span>'+(have.length>1?'<span class="more">+'+(have.length-1)+'</span>':'')+
-      (pick===undefined?'':'<svg viewBox="0 0 34 20" aria-hidden="true">'+ICON[pick]+'</svg>')+'<span class="q">'+q+'</span></button>'}).join('')}
+      (pick===undefined?'':F?'<span class="fe" aria-hidden="true">'+FOOD[F.f].e+'</span>':'<svg viewBox="0 0 34 20" aria-hidden="true">'+ICON[pick]+'</svg>')+'<span class="q">'+q+'</span></button>'}).join('')}
 function selectSlot(i){if(PL.car||PL.boat||PL.ride||PL.fer||PL.swim)return;const S=slotsNow()[i];if(!S)return;
   const have=S.ids;
-  if(!have.length){toast('Slot '+(i+1)+' is empty · your next weapon goes here · a baton or taser at any store counter (B), guns at gun shops');return}
-  const cur=PL.armed?PL.wpn:null;let next=have[0];if(have.includes(cur)&&have.length>1)next=have[(have.indexOf(cur)+1)%have.length];else if(have.includes(cur)&&next===cur&&cur!==null)return;
-  PL.reloadT=0;if(next===null){if(PL.armed){PL.armed=false;PL.aim=false;toast('Weapon put away')}}
-  else{PL.wpn=next;PL.armed=true;GUNM.geometry=GUNG[next];const W=WEAP[next];toast(W.n+' out · '+(W.melee?'hit with click or F':'click or F to fire'+(W.auto?' (hold)':'')+', R to reload'))}
+  if(!have.length){toast('Slot '+(i+1)+' is empty · what you buy fills the slots in order · food, a baton or a taser at any store counter, guns at gun shops');return}
+  const cur=heldNow();let next=have[0];if(have.includes(cur)&&have.length>1)next=have[(have.indexOf(cur)+1)%have.length];else if(have.includes(cur)&&next===cur&&cur!==null)return;
+  PL.reloadT=0;const F=stk(next);
+  if(next===null){if(PL.armed||PL.food){const w=PL.armed;PL.armed=false;PL.aim=false;PL.food=null;toast(w?'Weapon put away':'Hands free')}}
+  else if(F){PL.armed=false;PL.aim=false;PL.food=next;const D=FOOD[F.f];toast(D.n+' in hand ('+F.n+') · '+(TOUCH.on?'tap the big button':'click or F')+' to eat'+(D.s?' · refills your sprint':''))}
+  else{PL.food=null;PL.wpn=next;PL.armed=true;GUNM.geometry=GUNG[next];const W=WEAP[next];toast(W.n+' out · '+(W.melee?'hit with click or F':'click or F to fire'+(W.auto?' (hold)':'')+', R to reload'))}
   vitalsHUD()}
 setInterval(hotbarHUD,250);
 $('#hotbar').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b){selectSlot(+b.dataset.s);b.blur()}});
 // Q: holster → each weapon you own in turn → holster
 function toggleBlaster(){if(PL.car||PL.boat||PL.ride||PL.fer||PL.swim)return;const own=WORDER.filter(id=>ECON.guns.includes(id));
   if(!own.length){toast('You have no weapon · a baton or taser at any store counter (B), guns at gun shops (red pistol on the map)');return}
-  PL.reloadT=0;if(!PL.armed){PL.wpn=own.includes(PL.wpn)?PL.wpn:own[0];PL.armed=true}else{const i=own.indexOf(PL.wpn);if(i<0||i===own.length-1){PL.armed=false;PL.aim=false}else PL.wpn=own[i+1]}
+  PL.reloadT=0;PL.food=null;if(!PL.armed){PL.wpn=own.includes(PL.wpn)?PL.wpn:own[0];PL.armed=true}else{const i=own.indexOf(PL.wpn);if(i<0||i===own.length-1){PL.armed=false;PL.aim=false}else PL.wpn=own[i+1]}
   if(PL.armed)GUNM.geometry=GUNG[PL.wpn];vitalsHUD();const W=WEAP[PL.wpn];
   toast(PL.armed?W.n+' out · '+(W.melee?'hit with click or F':'click or F to fire'+(W.auto?' (hold for automatic)':'')+', R to reload'+(W.scoped||ECON.up.scope?', right mouse to aim':''))+(own.length>1?' · Q for the next one':' · Q to put it away'):'Weapon put away')}
 function handPos(){const P=PEDS[0];if(FP){camera.updateMatrixWorld();_hv.set(0.024,-0.029,-0.09);camera.localToWorld(_hv);return[_hv.x,_hv.y,_hv.z]}
@@ -4100,7 +4145,7 @@ function robTill(){if(PL.robbing)return;const b=tillNear(0.2);if(b===null)return
 function robPed(p){p.robbed=true;p.downT=Math.max(p.downT,6);addCash(p.role==='cop'?20+(rnd()*60|0):5+(rnd()*115|0),'wallet');crime(1,'mugging')}
 function econAction(){if(PL.car||PL.boat||PL.ride||PL.fer||PL.swim)return null;
   {const la=lmiAction();if(la)return la}
-  {const tk=tillNear(0.16);if(tk!==null){const tb=nearCounter(0.16)?' · B: buy basic weapons':'',c=tillCash(tk);
+  {const tk=tillNear(0.16);if(tk!==null){const shop=nearCounter(0.16),tb=shop?' · B: buy':'',c=tillCash(tk);if(shop&&!PL.armed)return['E to buy',storeMenu];
     return c<5?['The register is empty'+tb,()=>{}]:['E to rob the register ('+money(c)+' inside'+(PL.armed?'':', more at blaster-point')+')'+tb,robTill]}}
   {let best=null,bd=0.13;for(let k=1;k<PEDS.length;k++){const p=PEDS[k];if(!p.on||p.state!=='down'||!p.stunned||p.robbed||p.hid||p.x==null)continue;const d=Math.hypot(p.x-PL.x,p.z-PL.z);if(d<bd&&Math.abs(p.y-PL.y)<0.15){bd=d;best=p}}
     if(best)return['E to take their wallet',()=>robPed(best)]}
@@ -4114,7 +4159,7 @@ function econAction(){if(PL.car||PL.boat||PL.ride||PL.fer||PL.swim)return null;
 // ---- buying: a dialog with what's on offer
 const CARSHOP=[['hatch','Compact hatchback',2500],['sedan','Family sedan',4000],['taxi','Taxi cab (good for taxi shifts)',4500],['van','Delivery van',5500],['pickup','Pickup truck',6500],['suv','SUV',8000],['box','Box truck',12000],['semi','Semi tractor',22000]];
 const CARCOL=['#c0392b','#1f4e8c','#f2f2ee','#1c1c1e','#9aa3ab','#2e7d4f','#e3a81c','#6b2d5c'];
-function shopOpen(title,sub,items){const D=$('#shopDlg');$('#shopT').textContent=title;$('#shopSub').textContent=sub;const L=$('#shopList');L.textContent='';
+function shopOpen(title,sub,items){const D=$('#shopDlg');D.classList.remove('store');$('#shopList').onclick=null;$('#shopT').textContent=title;$('#shopSub').textContent=sub;const L=$('#shopList');L.textContent='';
   for(const it of items){const b=document.createElement('button'),n=document.createElement('span'),pr=document.createElement('b');n.textContent=it.n;pr.textContent=it.p!=null?money(it.p):'';b.append(n,pr);b.disabled=it.p!=null&&ECON.cash<it.p;b.onclick=()=>{D.close();it.f()};L.append(b)}
   for(const k in keys)keys[k]=false;if(document.pointerLockElement){GP.intent=true;try{document.exitPointerLock()}catch(e){}}try{D.showModal()}catch(e){D.setAttribute('open','')}}
 function openDealer(s){shopOpen(s.n,'You have '+money(ECON.cash)+'. Cars you buy are yours: no police trouble for driving them, and they wait at your home (or here) every time you play.',
@@ -5254,7 +5299,7 @@ function carFree(car,x,z){const fx=Math.sin(car.yaw),fz=Math.cos(car.yaw),rx=-fz
 function updatePrompt(){if(frameNo%10)return;let txt='';
   if(PL.swim&&!PL.car)txt=PL.y<SWIMY-0.02?'Space to rise · C to dive':'C to dive';
   else{const a=ctxAction();txt=a?a[0]:''}
-  if(TOUCH.on){txt=(txt||'').replace(' · B: buy basic weapons','');const m=/^(.*?)(?: · )?E(?: or W)? to (.*)$/.exec(txt);TOUCH.act=m?m[2][0].toUpperCase()+m[2].slice(1):'';if(m)txt=m[1]||''}
+  if(TOUCH.on){txt=(txt||'').replace(' · B: buy','');const m=/^(.*?)(?: · )?E(?: or W)? to (.*)$/.exec(txt);TOUCH.act=m?m[2][0].toUpperCase()+m[2].slice(1):'';if(m)txt=m[1]||''}
   $('#prompt').hidden=!txt;{const m=/^(.*?)(?: · )?E to (.*)$/.exec(txt||'');const v=m?(m[1]?m[1]+' · ':'')+m[2][0].toUpperCase()+m[2].slice(1):txt;if($('#prompt').textContent!==v)$('#prompt').textContent=v;$('#prompt').classList.toggle('noe',!m)}$('#spd').hidden=!(PL.car||PL.boat||PL.ferHelm);updateHP()}
 
 
@@ -5992,10 +6037,28 @@ if(TOUCH.on){const joy=$('#joy'),knob=$('#joyK'),JR=56;let jid=null,jcx=0,jcy=0,
   btn('#tDn',()=>{keys.KeyC=true},()=>{keys.KeyC=false});
   // labels follow what you are doing
   setInterval(()=>{const veh=PL.car||PL.boat||PL.ferHelm,u=$('#tUse'),act=TOUCH.act||'';u.hidden=!act;if(u.textContent!==act)u.textContent=act;
-    const gun=PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.ride&&!PL.boat;$('#tR').hidden=!(gun||(PL.ride&&PL.ride.cable));$('#tBuy').hidden=!(nearCounter(0.22)&&!PL.car&&!PL.ride);$('#tAtk').textContent=PL.armed&&!WEAP[PL.wpn]?.melee?'◎':'✊';$('#tJump').textContent=veh?'■':PL.swim?'⤒':'⤒';
+    const gun=PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.ride&&!PL.boat;$('#tR').hidden=!(gun||(PL.ride&&PL.ride.cable));$('#tBuy').hidden=!(nearCounter(0.22)&&PL.armed&&!PL.car&&!PL.ride);{const F=!PL.armed&&stk(PL.food);$('#tAtk').textContent=PL.armed&&!WEAP[PL.wpn]?.melee?'◎':F?FOOD[F.f].e:'✊'}$('#tJump').textContent=veh?'■':PL.swim?'⤒':'⤒';
     $('#tJump').setAttribute('aria-label',veh?'Brake':'Jump');$('#tDn').hidden=!PL.swim;$('#tc').hidden=mapOpen||!walking},200);
   addEventListener('blur',()=>{jid=lid=null;home();JETW.mouse=false})}
-function keysMove(dt){const P=PEDS[0];P.fpBody=FP;
+// sprint: 10 s of running, a full recharge takes 5 s; run it flat and you must wait 2 s before sprinting again
+// hunger: empties in about 17 minutes of walking (faster when sprinting); when it is empty your health drains
+const NEED={h:ECON.hunger,st:10,MAX:10,lock:false,lockT:0,used:false,ran:false,sv:0,starve:0,warned:false,ate:0};
+function sprintGate(want,moving,dt){const ok=!!want&&!NEED.lock&&NEED.st>0;if(ok&&moving&&dt>0){NEED.used=true;NEED.st=Math.max(0,NEED.st-dt);if(NEED.st<=0){NEED.lock=true;NEED.lockT=0;toast('Out of breath · you can sprint again in 2 seconds')}}return ok}
+function needsTick(dt){if(!(dt>0))return;dt=Math.min(dt,0.25);
+  if(!NEED.used){NEED.st=Math.min(NEED.MAX,NEED.st+dt*NEED.MAX/5);if(NEED.lock){NEED.lockT+=dt;if(NEED.lockT>=2)NEED.lock=false}}NEED.ran=NEED.used;NEED.used=false;
+  if(!PL.dead){NEED.h=Math.max(0,NEED.h-dt*(NEED.ran?0.25:0.1))}
+  if(NEED.h<=0&&!PL.dead){NEED.starve+=dt;if(NEED.starve>=3){NEED.starve=0;if((PL.hp??100)>5){PL.hp=Math.max(5,(PL.hp??100)-2);updateHP()}}}else NEED.starve=0;
+  if(NEED.h<20&&!NEED.warned){NEED.warned=true;toast(NEED.h<=0?'You are starving · eat something':'You are getting hungry · buy food at any store counter')}else if(NEED.h>30)NEED.warned=false;
+  NEED.sv+=dt;if(NEED.sv>5){NEED.sv=0;ECON.hunger=Math.round(NEED.h*10)/10;econSave()}needsHUD()}
+function needsHUD(){const S=$('#stam'),H=$('#hung');if(!S)return;const sv=NEED.st/NEED.MAX*100;
+  if(Math.abs(sv-(needsHUD.s??-9))>0.3||NEED.lock!==needsHUD.l){needsHUD.s=sv;needsHUD.l=NEED.lock;$('#stBar').style.width=sv+'%';S.classList.toggle('lock',NEED.lock);S.setAttribute('aria-valuenow',Math.round(sv))}
+  if(Math.abs(NEED.h-(needsHUD.h??-9))>0.3){needsHUD.h=NEED.h;$('#huBar').style.width=NEED.h+'%';H.classList.toggle('low',NEED.h<20);H.setAttribute('aria-valuenow',Math.round(NEED.h))}}
+function eatFood(){const F=stk(PL.food);if(!F){PL.food=null;vitalsHUD();return}const D=FOOD[F.f],now=performance.now();if(now-NEED.ate<700)return;
+  if(NEED.h>=99.5&&!(D.s&&NEED.st<NEED.MAX-0.05)){toast('You are full');return}NEED.ate=now;
+  NEED.h=Math.min(100,NEED.h+D.h);if(D.s){NEED.st=NEED.MAX;NEED.lock=false}F.n--;
+  if(F.n<=0){ECON.food=ECON.food.filter(q=>q!==F);ECON.ord=ECON.ord.filter(t=>t!==F.k);PL.food=null}
+  ECON.hunger=Math.round(NEED.h*10)/10;econSave();needsHUD();vitalsHUD();toast((D.c==='drink'?'Drank ':'Ate ')+D.n.toLowerCase()+' · hunger '+Math.round(NEED.h)+'%'+(D.s?' · sprint refilled':'')+(F.n>0?' · '+F.n+' left':''))}
+function keysMove(dt){const P=PEDS[0];P.fpBody=FP;needsTick(dt);
   if(PL.cuffT>0){PL.cuffT-=dt;P.amp=0;P.hid=false;P.cuff=Math.min(1,(P.cuff||0)+dt*1.5);P.armUp=P.cuff<0.5?2:0;P.sit=0;if(PL.cuffT<=0)finishArrest();placeCam(dt);return}
   if(P.stag>0)P.stag=Math.max(0,P.stag-dt*2.2);if(PL.hp<100&&simT-(PL.hurtT??-99)>6)PL.hp=Math.min(100,PL.hp+4*dt);
   if(PL.cab&&!PL.ride)PL.cab=null;if(PL.fsit!=null&&!PL.fer)PL.fsit=null;if(PL.sitOn&&(PL.ko>0||PL.car||PL.ride||PL.fer||PL.boat||PL.anim))PL.sitOn=null;
@@ -6011,7 +6074,7 @@ function keysMove(dt){const P=PEDS[0];P.fpBody=FP;
   P.hid=false;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;
   if((PLK||TOUCH.on)&&!PL.swim){strafe=turn;turn=0}
-  const fast=keys.ShiftLeft||keys.ShiftRight;
+  const fast=sprintGate(keys.ShiftLeft||keys.ShiftRight,f>0||strafe!==0,dt);
   PL.tv=(PL.tv||0)+(turn*(PL.swim?1.6:2.6)-(PL.tv||0))*Math.min(1,dt*9);PL.yaw-=PL.tv*dt;
   const target=f>0?(PL.swim?(fast?0.24:0.13):fast?1.05:0.42):f<0?(PL.swim?-0.06:-0.2):0;
   PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*(fast?2.4:2.0));PL.sst=(PL.sst||0)+clamp(strafe*(PL.swim?0.12:fast?0.6:0.32)-(PL.sst||0),-dt*2.6,dt*2.6);
@@ -6111,7 +6174,7 @@ let punchQ=false;
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||TOUCH.on)return;if(!PLK&&walking&&!mapOpen&&canvas.requestPointerLock){try{canvas.requestPointerLock()}catch(_){}}else punch();canvas.focus?.()});
 canvas.addEventListener('pointerdown',e=>{if(e.button===2&&PL.armed&&(ECON.up.scope||WEAP[PL.wpn]?.scoped)&&!WEAP[PL.wpn]?.melee)PL.aim=true});addEventListener('pointerup',e=>{if(e.button===2)PL.aim=false});
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(PL.armed&&!WEAP[PL.wpn]?.melee&&(ECON.up.scope||WEAP[PL.wpn]?.scoped))return;if(PLK)pickAt({clientX:innerWidth/2,clientY:innerHeight/2,target:canvas});else pickAt(e)});
-function punch(){if(PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.boat&&!PL.ride&&!PL.fer&&!PL.swim&&!(PL.ko>0)&&!PL.anim&&!(PL.cuffT>0)&&!PL.bush){fireHand();return}if(PL.car||PL.boat||PL.ferHelm||PL.ko>0||PL.swim||PL.ride||PL.anim||PL.cuffT>0||PL.bush)return;punchQ=true}
+function punch(){if(PL.food&&!PL.armed&&!PL.car&&!PL.boat&&!PL.ride&&!PL.fer&&!PL.swim&&!(PL.ko>0)&&!PL.anim&&!(PL.cuffT>0)&&!PL.bush){eatFood();return}if(PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.boat&&!PL.ride&&!PL.fer&&!PL.swim&&!(PL.ko>0)&&!PL.anim&&!(PL.cuffT>0)&&!PL.bush){fireHand();return}if(PL.car||PL.boat||PL.ferHelm||PL.ko>0||PL.swim||PL.ride||PL.anim||PL.cuffT>0||PL.bush)return;punchQ=true}
 function knockDown(p,fx,fz,t=3.5){if(p.state==='down')return;p.prevState=p.state;p.state='down';p.downT=t;p.amp=0;p.armUp=0;p.sit=0;p.drive=0;p.phone=0;p.yaw=Math.atan2(-fx,-fz);if(p.tag&&p.off&&p.off.type==='graf')p.tag=null}
 let lastAssault=-99;
 function punchHitTest(){const fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw),hx=PL.x+fx*0.065,hz=PL.z+fz*0.065;let hit=null,bd=0.055;
@@ -6161,7 +6224,7 @@ function killPlayer(why,fx=0,fz=0,push=0){if(PL.dead)return;PL.dead=true;STATS.d
   const d=$('#death');$('#deathWhy').textContent=why;d.hidden=false;d.classList.remove('show');void d.offsetWidth;d.classList.add('show');canvas.style.filter='grayscale(.9) brightness(.75)'}
 function respawnPlayer(){const fd=$('#fade');fd.style.opacity=1;
   setTimeout(()=>{const[dx,dz]=PL.dieAt||[PL.x,PL.z];let h=HOSP[0],bd=1e18;for(const q of HOSP){const d=(q.x-dx)**2+(q.z-dz)**2;if(d<bd){bd=d;h=q}}
-    PL.dead=false;PL.ko=0;PL.kbx=PL.kbz=0;PEDS[0].pitch=0;PEDS[0].piv=0;teleportTo(h.x,h.z);PL.hp=100;updateHP();
+    PL.dead=false;PL.ko=0;PL.kbx=PL.kbz=0;PEDS[0].pitch=0;PEDS[0].piv=0;teleportTo(h.x,h.z);PL.hp=100;updateHP();NEED.h=Math.max(NEED.h,60);NEED.st=NEED.MAX;NEED.lock=false;
     if(WANT.inc&&!WANT.inc.done){WANT.inc.done=true;WANT.inc.result='The suspect was taken to hospital'}WANT.lvl=0;WANT.crimes=0;
     $('#death').hidden=true;canvas.style.filter='';{const bill=Math.min(ECON.cash,Math.min(500,Math.round(ECON.cash*0.1)));if(bill>0)addCash(-bill,'hospital bill')}toast(`Discharged from ${h.n}`);setTimeout(()=>fd.style.opacity=0,400)},700)}
 function hurtPlayer(dmg,fx,fz,lethal){if(PL.dead)return;PL.hp=Math.max(0,(PL.hp??100)-dmg);if(PL.hp<=0&&lethal){killPlayer(lethal,fx,fz,0.4);return}PL.hurtT=simT;const P=PEDS[0];P.stag=1;pushOut(PL.x+fx*0.02,PL.z+fz*0.02,0.035,PL.y,0.17,_pq);PL.x+=fx*0.02+_pq[0];PL.z+=fz*0.02+_pq[1];
