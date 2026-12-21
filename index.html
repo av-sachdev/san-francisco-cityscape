@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SF Explorer</title>
 <meta name="claude:search" content="An interactive 3D model of San Francisco built from real map data: OpenStreetMap building footprints and heights, every named street with lanes, crosswalks and one-way traffic, real coastline, beaches, parks and terrain elevation, plus patches of Marin and Oakland across the bridges. Thousands of cars drive the real road network; cable cars and streetcars run on their real tracks. Orbit, zoom, or walk the streets at eye level with building collisions. Click buildings, streets and landmarks such as the Golden Gate Bridge, Bay Bridge, Salesforce Tower and Coit Tower; change the time of day and roll in fog. Like a city simulator or 3D map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,6 +171,38 @@ output{color:var(--ink);font-weight:600}
 .lab.on{background:var(--acc);border-color:var(--acc);color:var(--dark)}.lab.on i{background:var(--dark)}
 #labels.off .lab{display:none}
 /* bottom left: round minimap */
+#tc{display:none}
+body.touch{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch #c{touch-action:none}
+body.touch #tc{display:block}body.touch #tc[hidden],.tb[hidden]{display:none}
+#joy{position:fixed;left:calc(34px + env(safe-area-inset-left));bottom:34px;width:124px;height:124px;margin:0;border-radius:50%;z-index:6;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.10) 0 55%,rgba(255,255,255,.04) 56%);border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 24px rgba(5,6,18,.3);opacity:.55;transition:opacity .2s}
+#joy.on{opacity:1;transition:none}
+#joyK{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(220,224,235,.82));box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tb{position:fixed;z-index:6;width:58px;height:58px;border-radius:50%;padding:0;border:1.5px solid rgba(255,255,255,.3);background:rgba(28,29,43,.55);color:#fff;font:800 20px/1 "DM Sans",sans-serif;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(5,6,18,.3);touch-action:none;display:grid;place-items:center}
+.tb.big{width:78px;height:78px;font-size:30px;background:rgba(236,96,82,.62)}
+.tb.sm{width:46px;height:46px;font-size:16px}
+.tb.dn{background:rgba(255,206,92,.75);color:#1c1d2b;transform:scale(.94)}
+#tAtk{right:calc(24px + env(safe-area-inset-right));bottom:26px}
+#tJump{right:calc(118px + env(safe-area-inset-right));bottom:18px}
+#tUse{right:calc(34px + env(safe-area-inset-right));bottom:120px;background:rgba(255,206,92,.55)}
+#tR{right:calc(108px + env(safe-area-inset-right));bottom:94px}
+#tCam{right:calc(180px + env(safe-area-inset-right));bottom:22px}
+#tDn{right:calc(176px + env(safe-area-inset-right));bottom:80px}
+body.touch #modes{display:none}
+body.touch #mmwrap{left:auto;right:calc(10px + env(safe-area-inset-right));top:62px;bottom:auto;width:96px;gap:4px}
+body.touch #mini{width:96px;height:96px;border-width:4px}
+body.touch #mb{top:62px;right:-4px}
+body.touch #phBtn{right:calc(116px + env(safe-area-inset-right));top:64px;bottom:auto;width:38px;height:38px;font-size:17px}
+body.touch #prompt{bottom:190px;right:calc(16px + env(safe-area-inset-right));min-height:44px;font-size:14px}
+body.touch #spd{bottom:auto;top:200px;right:calc(12px + env(safe-area-inset-right))}
+body.touch #attr{left:50%;transform:translateX(-50%);bottom:auto;top:2px;font-size:9px;padding:1px 6px}
+body.touch #side{left:calc(10px + env(safe-area-inset-left))}
+body.touch #brand h1{display:none}
+body.touch #hotbar{gap:4px;padding:4px}body.touch #hotbar .slot{width:40px;height:40px;border-radius:9px}body.touch #hotbar .slot svg{width:26px;height:16px}body.touch #hotbar .slot .q{font-size:7px}
+body.touch #vitals{transform:translateX(-50%) scale(.8);transform-origin:50% 100%;bottom:8px}
+@media (max-height:420px){body.touch #side{top:52px}body.touch #mmwrap{top:52px}body.touch #mb{top:56px}body.touch #prompt{bottom:178px}body.touch #spd{top:180px}}
 #mmwrap{position:fixed;left:16px;bottom:30px;width:176px;z-index:5;display:grid;justify-items:center;gap:7px}
 #mini{position:relative;width:176px;height:176px;border-radius:50%;cursor:crosshair;border:6px solid rgba(28,29,43,.82);box-shadow:0 6px 24px rgba(11,11,33,.3)}
 .badge{position:absolute;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:#1c1d2b;border:2px solid rgba(255,255,255,.85);font:800 12px/1 "DM Sans",sans-serif;color:#fff;display:grid;place-items:center}
@@ -327,6 +359,9 @@ output{color:var(--ink);font-weight:600}
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 <div id="spd" class="pane" hidden></div>
 <button id="prompt" hidden></button>
+<div id="tc" aria-hidden="true"><div id="joy"><i id="joyK"></i></div>
+  <button id="tAtk" class="tb big" aria-label="Attack">✊</button><button id="tJump" class="tb" aria-label="Jump">⤒</button><button id="tUse" class="tb" aria-label="Use">E</button>
+  <button id="tR" class="tb sm" aria-label="Reload or use">R</button><button id="tCam" class="tb sm" aria-label="Switch camera">👁</button><button id="tDn" class="tb sm" aria-label="Dive" hidden>⤓</button></div>
 <div id="modes" class="glass" role="group" aria-label="View"><button id="mFoot" aria-pressed="true">On foot</button><button id="mFP" aria-pressed="false">First person</button><button id="mMap" aria-pressed="false">Map</button></div>
 <div id="mapdlg" hidden><canvas id="bigmap" aria-label="City map: click to set a destination"></canvas><div id="legend" class="glass" role="group" aria-label="Map markers"></div><button id="mapX" aria-label="Close map">×</button><div id="mapZ" class="glass" role="group" aria-label="Map zoom"><button id="mzIn" aria-label="Zoom in">+</button><button id="mzOut" aria-label="Zoom out">−</button><button id="mzFit" aria-label="Show the whole map">⤢</button></div><p id="maphint">Click to set a destination · Scroll, double-click or + − to zoom, drag to move · Shift+click to go there · Right-click to clear</p></div>
 
@@ -343,6 +378,9 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
 addEventListener('error',e=>msg('Something went wrong: '+e.message));
 addEventListener('unhandledrejection',e=>msg('Something went wrong: '+(e.reason&&e.reason.message||e.reason)));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// a phone or tablet: on-screen sticks and buttons, and a lighter city (fewer streets built around you, fewer cars and people, lower resolution)
+const TOUCH={on:/[?&]touch=1/.test(location.search)||(/[?&]touch=0/.test(location.search)?false:matchMedia('(pointer: coarse)').matches&&navigator.maxTouchPoints>0),jx:0,jy:0};
+const MOBILE=TOUCH.on;if(MOBILE)document.body.classList.add('touch');
 const mkRng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rnd=mkRng(20260);
 const pick=a=>a[(rnd()*a.length)|0];
@@ -429,13 +467,13 @@ const LAWNTEX=new THREE.DataTexture(LAWN,MW,MH,THREE.RedFormat,THREE.UnsignedByt
 
 // =============== renderer / scene ===============
 const canvas=$('#c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-const QUAL=Object.assign({g:2,fov:48,sens:1,vol:0.8,peds:1,inv:false,fps:false},(()=>{try{return JSON.parse(localStorage.getItem('sfQual')||'{}')}catch(e){return{}}})());
-const QPRE=[{prk:0.6,dist:0.6,shadow:false,drawd:420,grass:0.45},{prk:0.85,dist:0.85,shadow:true,drawd:560,grass:0.75},{prk:1,dist:1,shadow:true,drawd:650,grass:1}];
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!MOBILE,powerPreference:'high-performance'});
+const QUAL=Object.assign({g:MOBILE?0:2,fov:48,sens:1,vol:0.8,peds:MOBILE?0.45:1,inv:false,fps:false},(()=>{try{return JSON.parse(localStorage.getItem(MOBILE?'sfQualM':'sfQual')||'{}')}catch(e){return{}}})());
+const QPRE=[MOBILE?{prk:0.45,dist:0.45,shadow:false,drawd:300,grass:0.25}:{prk:0.6,dist:0.6,shadow:false,drawd:420,grass:0.45},{prk:0.85,dist:0.85,shadow:true,drawd:560,grass:0.75},{prk:1,dist:1,shadow:true,drawd:650,grass:1}];
 Object.defineProperties(QUAL,{P:{get(){return QPRE[QUAL.g]??QPRE[2]}},dist:{get(){return QUAL.P.dist}}});
-const saveQual=()=>{try{const{g,fov,sens,vol,peds,inv,fps}=QUAL;localStorage.setItem('sfQual',JSON.stringify({g,fov,sens,vol,peds,inv,fps}))}catch(e){}};
-const RRES={h:(()=>{const v=localStorage.getItem('sfRes');return v==null||!['0','720','1080','1440','2160'].includes(v)?0:+v})()};
-const resPR=()=>RRES.h?Math.min(3,Math.max(0.4,RRES.h/Math.max(1,innerHeight))):Math.min(2,devicePixelRatio||1);
+const saveQual=()=>{try{const{g,fov,sens,vol,peds,inv,fps}=QUAL;localStorage.setItem(MOBILE?'sfQualM':'sfQual',JSON.stringify({g,fov,sens,vol,peds,inv,fps}))}catch(e){}};
+const RRES={h:(()=>{const v=localStorage.getItem(MOBILE?'sfResM':'sfRes');return v==null||!['0','720','1080','1440','2160'].includes(v)?0:+v})()};
+const resPR=()=>RRES.h?Math.min(3,Math.max(0.4,RRES.h/Math.max(1,innerHeight))):Math.min(MOBILE?1.25:2,devicePixelRatio||1);
 renderer.setPixelRatio(resPR());
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1354,14 +1392,14 @@ function buildNear(t){
    if(SH.length)scene.add(inst(SH,tint(new THREE.IcosahedronGeometry(0.07,0).scale(1,0.7,1).translate(0,0.04,0).toNonIndexed(),'#6f9a4c'),treeMat,true));}
 }
 let tileList=[];
-const NEAR=125;
+const NEAR=MOBILE?75:125;   // how far around you the streets are built in full (fewer chunks on a phone)
 function updateTiles(focus){
   const cp=camera.position;let best=null,bd=1e9;
   for(const t of tileList){
     const d=Math.hypot(cp.x-t.cx,(cp.y-12)*0.8,cp.z-t.cz),d2=Math.hypot(focus.x-t.cx,focus.z-t.cz),want=Math.min(d,d2+cp.distanceTo(focus)*0.5)<NEAR&&AIRK<0.5;
     if(want&&!t.near&&d<bd){bd=d;best=t}
     const on=want&&!!t.near,tv=t.vis!==false;if(t.near)t.near.visible=on&&tv;if(t.treeFar)t.treeFar.visible=!on&&tv;
-    if(t.pblk&&t.near&&t.near.visible)for(const b of t.pblk){const det=Math.max(Math.abs(cp.x-b.cx),Math.abs(cp.z-b.cz))<34;if(det!==b.on){b.on=det;b.lo.visible=!det;for(const m of b.det)m.visible=det}}
+    if(t.pblk&&t.near&&t.near.visible)for(const b of t.pblk){const det=Math.max(Math.abs(cp.x-b.cx),Math.abs(cp.z-b.cz))<(MOBILE?22:34);if(det!==b.on){b.on=det;b.lo.visible=!det;for(const m of b.det)m.visible=det}}
   }
   if(best)buildNear(best);
   // free street-level detail far from the player (it is rebuilt when they come back)
@@ -1622,10 +1660,10 @@ const DENS=[0.3,0.24,0.18,0.12,0.09,0.045,0.025,0.008,0,0.15,0.12];
 let BLKN=0;for(const e of EDGES){if(RFL[e.w]&6)continue;for(let s=e.s0+0.04;s<e.s1-0.04;s+=0.2){const q=posAt(e.w,s),b=bldAtXZ(q[0],q[2]);
   if((b>=0&&BBot[b]<q[1]+0.3)||lmBlocked(q[0],q[2])){e.blk=true;BLKN++;break}}}
 const fleets=[
-  makeFleet({count:36000,farGeo:carGeo,detailed:true,edgeFilter:e=>e.cl!==8&&!e.blk,density:e=>DENS[e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl],demand:carDemand,
+  makeFleet({count:MOBILE?13000:36000,farGeo:carGeo,detailed:true,edgeFilter:e=>e.cl!==8&&!e.blk,density:e=>DENS[e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl],demand:carDemand,
     types:[['sedan',34],['hatch',13],['suv',27],['pickup',8],['van',8],['taxi',5]],colorOf:carColor}),
-  makeFleet({count:420,farGeo:busGeo,detailed:true,edgeFilter:e=>e.cl>=2&&e.cl<=4&&!e.blk,density:e=>1,speedOf:e=>SPD[e.cl]*0.8,demand:h=>h<5.5?0.25:1,types:[['bus',1],['acbus',0]],keep:['bus','acbus'],colorOf:()=>rnd()<0.8?[0.95,0.95,0.94]:[0.91,0.89,0.82]}),
-  makeFleet({count:3800,farGeo:truckFarGeo,detailed:true,edgeFilter:e=>(e.cl<=4||e.cl===9||e.cl===10)&&!e.blk,density:e=>[0.5,0.35,0.2,0.12,0.06,0,0,0,0,0.25,0.15][e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl]*0.88,demand:truckDemand,
+  makeFleet({count:MOBILE?220:420,farGeo:busGeo,detailed:true,edgeFilter:e=>e.cl>=2&&e.cl<=4&&!e.blk,density:e=>1,speedOf:e=>SPD[e.cl]*0.8,demand:h=>h<5.5?0.25:1,types:[['bus',1],['acbus',0]],keep:['bus','acbus'],colorOf:()=>rnd()<0.8?[0.95,0.95,0.94]:[0.91,0.89,0.82]}),
+  makeFleet({count:MOBILE?1400:3800,farGeo:truckFarGeo,detailed:true,edgeFilter:e=>(e.cl<=4||e.cl===9||e.cl===10)&&!e.blk,density:e=>[0.5,0.35,0.2,0.12,0.06,0,0,0,0,0.25,0.15][e.cl]*(RLN[e.w]||1),speedOf:e=>SPD[e.cl]*0.88,demand:truckDemand,
     types:[['box',50],['semi',28],['van',22]],colorOf:truckColor}),
 ];
 fleets[1].bus=true;
@@ -2477,9 +2515,9 @@ function cabStep(dt){const tr=PL.ride,C=PL.cab,P=PEDS[0],L=C.L;const F=cabFrame(
   P.hold=0;
   if(C.seat!=null){const s=L.seats[C.seat];if(keys.KeyW||keys.ArrowUp){cabStand();return}const[x,z]=cabW(F,s[0],s[1]);
     PL.x=x;PL.z=z;PL.y=F.y+s[3]-SITH;PL.yaw=F.yaw+s[2];P.x=x;P.z=z;P.y=PL.y;P.yaw=PL.yaw;P.sit=1;P.amp=0;P.pitch=0;P.piv=0;return}
-  P.sit=0;const fw=mapOpen?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=mapOpen?0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;if(PLK){strafe=turn;turn=0}
+  P.sit=0;const fw=mapOpen?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=mapOpen?0:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;if(PLK||TOUCH.on){strafe=turn;turn=0}
   const fast=keys.ShiftLeft||keys.ShiftRight;PL.tv=(PL.tv||0)+(turn*2.6-(PL.tv||0))*Math.min(1,dt*9);C.ly-=PL.tv*dt;
-  const target=fw>0?(fast?0.4:0.2):fw<0?-0.1:0;PL.spd+=clamp(target-PL.spd,-dt*2.2,dt*1.4);PL.sst=(PL.sst||0)+clamp(strafe*0.16-(PL.sst||0),-dt*2,dt*2);
+  const target=fw>0?(fast?0.5:0.3):fw<0?-0.14:0;PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*2);PL.sst=(PL.sst||0)+clamp(strafe*0.24-(PL.sst||0),-dt*2.6,dt*2.6);
   const fx=Math.sin(C.ly),fz=Math.cos(C.ly);let nx=C.lx+(fx*PL.spd-fz*PL.sst)*dt,nz=C.lz+(fz*PL.spd+fx*PL.sst)*dt;
   nx=clamp(nx,-L.hw+0.025,L.hw-0.025);nz=clamp(nz,L.z0+0.03,L.z1-0.03);
   if(L.gate&&L.gate(nz)&&Math.abs(nx)>0.045){if(!L.gate(C.lz))nz=C.lz;else nx=Math.sign(nx)*0.045}   // the cable car's end bulkheads: through the doorway only
@@ -3365,9 +3403,9 @@ function ferryWalk(dt){const f=PL.fer,P=PEDS[0];PL.yaw+=f.dyaw;P.sit=0;P.drive=0
   if(PL.ferHelm){const[x,z]=ferryToWorld(f,FD.helm[0],FD.helm[1]-0.03);PL.fl=[FD.helm[0],FD.UD,FD.helm[1]-0.03];PL.x=x;PL.z=z;PL.y=f.y+FD.UD;PL.yaw=f.yaw;
     P.x=PL.x;P.y=PL.y;P.z=PL.z;P.yaw=f.yaw;P.amp=0;P.punch=0;P.guard=0;P.pitch=0;$('#spd').hidden=false;$('#spd').textContent=Math.round(Math.abs(f.v)*36)+' km/h · '+Math.round(Math.abs(f.v)*19.4)+' knots';return}
   const fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;if(mapOpen){turn=0}
-  if(PLK){strafe=turn;turn=0}const fast=keys.ShiftLeft||keys.ShiftRight,f2=mapOpen?0:fw;
+  if(PLK||TOUCH.on){strafe=turn;turn=0}const fast=keys.ShiftLeft||keys.ShiftRight,f2=mapOpen?0:fw;
   PL.tv=(PL.tv||0)+(turn*2.6-(PL.tv||0))*Math.min(1,dt*9);PL.yaw-=PL.tv*dt;
-  const target=f2>0?(fast?0.6:0.26):f2<0?-0.12:0;PL.spd+=clamp(target-PL.spd,-dt*2.2,dt*1.4);PL.sst=(PL.sst||0)+clamp(strafe*(fast?0.35:0.2)-(PL.sst||0),-dt*2,dt*2);
+  const target=f2>0?(fast?0.85:0.4):f2<0?-0.18:0;PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*2);PL.sst=(PL.sst||0)+clamp(strafe*(fast?0.5:0.3)-(PL.sst||0),-dt*2.6,dt*2.6);
   const fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw),dx=fx*PL.spd*dt-fz*PL.sst*dt,dz=fz*PL.spd*dt+fx*PL.sst*dt,c=Math.cos(f.yaw),s_=Math.sin(f.yaw),ldx=dx*c-dz*s_,ldz=dx*s_+dz*c;
   let[lx,ly,lz]=PL.fl;const tryM=(nx,nz)=>{const y=ferrySurf(nx,nz,ly);if(y===null||ferryBlocked(nx,nz,y))return false;lx=nx;lz=nz;ly=y;return true};
   if(!tryM(lx+ldx,lz+ldz)){if(!tryM(lx+ldx,lz))tryM(lx,lz+ldz)}
@@ -3774,7 +3812,7 @@ const FLARES=[],BOLTS=[],BARRELS=[],JETW={gunT:0,side:1,barT:0,flT:0,mouse:false
 const BOLTM=new THREE.InstancedMesh(new THREE.BoxGeometry(0.022,0.022,0.55),new THREE.MeshBasicMaterial({color:'#8dff6e',fog:false}),120);BOLTM.count=0;BOLTM.frustumCulled=false;noRay(BOLTM);scene.add(BOLTM);
 const BARRELGEO=mergeGeometries([vp(new THREE.CylinderGeometry(0.04,0.04,0.1,12),'#c8321f'),vp(new THREE.CylinderGeometry(0.0415,0.0415,0.012,12).translate(0,0.028,0),'#f0d23a'),
   vp(new THREE.CylinderGeometry(0.0415,0.0415,0.012,12).translate(0,-0.028,0),'#f0d23a'),vp(new THREE.CylinderGeometry(0.03,0.03,0.004,10).translate(0,0.051,0),'#8f2417')]);
-addEventListener('pointerdown',e=>{if(e.button===0)JETW.mouse=true});addEventListener('pointerup',e=>{if(e.button===0)JETW.mouse=false});addEventListener('blur',()=>{JETW.mouse=false});
+addEventListener('pointerdown',e=>{if(e.button===0&&e.pointerType!=='touch')JETW.mouse=true});addEventListener('pointerup',e=>{if(e.button===0)JETW.mouse=false});addEventListener('blur',()=>{JETW.mouse=false});
 function pewSnd(){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(260,t+0.11);
   g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g).connect(AOUT());o.start(t);o.stop(t+0.13)}
 function armedJet(){const a=PL.boat;return a&&a.air&&a.kind==='fighter'&&a.mode==='player'&&!a.gnd&&!a.dying&&!mapOpen&&!GP.on?a:null}
@@ -3790,7 +3828,7 @@ function barrelBoom(x,y,z){acBoom(x,y,z,true);armHitUnit(x,y,z,1.6,80);armHitAir
   if(y-Math.max(0,hAt(x,z))<2)for(const c of PEDS){if(!c.on||c===PEDS[0]||c.x==null)continue;const d=Math.hypot(c.x-x,c.z-z);if(d<1.2){knockDown(c,(c.x-x)/(d||1),(c.z-z)/(d||1),5);if(c.role==='cop'||rnd()<0.5)WANT.seenT=simT}}}
 function fighterArms(dt){const a=armedJet();JETW.gunT-=dt;JETW.barT-=dt;JETW.flT=Math.max(0,JETW.flT-dt);
   if(a){const fx=Math.sin(a.yaw)*Math.cos(a.pitch),fy=Math.sin(a.pitch),fz=Math.cos(a.yaw)*Math.cos(a.pitch),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
-    if((keys.KeyF||(JETW.mouse&&PLK))&&JETW.gunT<=0){JETW.gunT=0.09;JETW.side=-JETW.side;const sp=a.v+80;
+    if((keys.KeyF||(JETW.mouse&&(PLK||TOUCH.on)))&&JETW.gunT<=0){JETW.gunT=0.09;JETW.side=-JETW.side;const sp=a.v+80;
       {const ox=a.x+fx*0.7+rx*JETW.side*0.075,oy=a.y-0.02+fy*0.7,oz=a.z+fz*0.7+rz*JETW.side*0.075;let dx=fx,dy=fy,dz=fz;const T=jetTarget(ox,oy,oz,fx,fy,fz);
       if(T){const tt=Math.hypot(T.x-ox,T.y-oy,T.z-oz)/sp,px=T.x+T.vx*tt,py=T.y+T.vy*tt,pz=T.z+T.vz*tt,l=Math.hypot(px-ox,py-oy,pz-oz)||1;dx=(px-ox)/l;dy=(py-oy)/l;dz=(pz-oz)/l}
       BOLTS.push({x:ox,y:oy,z:oz,vx:dx*sp,vy:dy*sp,vz:dz*sp,t:0});pewSnd()}}
@@ -4149,7 +4187,7 @@ function econStep(dt){ECONT+=dt;
     const hs=econSites().find(q=>q.n===ECON.homes[0])||econSites().find(q=>q.k==='dealer');if(hs)ECON.cars.forEach((c,i)=>{if(CARSHOP.some(o=>o[0]===c.ty))spawnOwned(c.ty,/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#9aa3ab',hs.x,hs.z,i+1)})}
   if((PL.car||PL.boat||PL.ride||PL.fer||PL.swim||PL.dead)&&PL.armed){PL.armed=false;vitalsHUD()}
   // the blaster in your hand
-  reloadStep(FDT);bloodStep(FDT);if(!PL.armed)PL.aim=false;if(PL.armed&&WEAP[PL.wpn]?.auto&&JETW.mouse&&PLK&&!mapOpen)fireHand();{const sc=$('#scope');if(sc)sc.hidden=!(PL.aim&&PL.armed)}
+  reloadStep(FDT);bloodStep(FDT);if(!PL.armed)PL.aim=false;if(PL.armed&&WEAP[PL.wpn]?.auto&&JETW.mouse&&(PLK||TOUCH.on)&&!mapOpen)fireHand();{const sc=$('#scope');if(sc)sc.hidden=!(PL.aim&&PL.armed)}
   GUNM.visible=!!PL.armed&&!PEDS[0].hid;if(GUNM.visible){const o=handPos();GUNM.position.set(o[0],o[1],o[2]);if(FP)GUNM.quaternion.copy(camera.quaternion).multiply(_gunFlip);else GUNM.rotation.set(0,PEDS[0].yaw,0)}
   handBolts(dt);jobStep(dt);lmiStep(dt);
   if(frameNo%20===0){vitalsHUD();for(const s of SITES)if(s.sign)s.sign.visible=Math.abs(s.x-PL.x)<90&&Math.abs(s.z-PL.z)<90}}
@@ -4603,7 +4641,7 @@ const stars=(()=>{const a=[];for(let i=0;i<1800;i++){const u=rnd(),y=rnd()*0.95+
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const m=new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,color:'#ffffff',transparent:true,opacity:0,fog:false,depthWrite:false});return noRay(new THREE.Points(g,m))})();
 scene.add(stars);
 const sun=new THREE.DirectionalLight('#fff',3);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=10;sun.shadow.camera.far=5000;sun.shadow.bias=-0.0025;sun.shadow.normalBias=0.05;
+sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);sun.shadow.camera.near=10;sun.shadow.camera.far=5000;sun.shadow.bias=-0.0025;sun.shadow.normalBias=0.05;
 scene.add(sun,sun.target);
 const moon=new THREE.DirectionalLight('#7f9cd6',0.3);moon.position.set(-600,1200,-800);scene.add(moon);
 const hemi=new THREE.HemisphereLight('#bcd6ff','#3a3a36',0.6);scene.add(hemi);
@@ -5909,10 +5947,36 @@ let PLK=false,lookYaw=0,lookT=0;
 {const x=document.createElement('div');x.id='xhair';x.hidden=true;x.style.cssText='position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:7;pointer-events:none';document.body.appendChild(x)}
 document.addEventListener('pointerlockchange',()=>{const was=PLK;PLK=document.pointerLockElement===canvas;$('#xhair').hidden=!PLK;
   if(was&&!PLK&&!GP.intent&&walking&&!mapOpen)GP.set?.(true);if(!PLK)GP.intent=false});
-addEventListener('mousemove',e=>{if(!PLK)return;const k=0.0023*QUAL.sens*(PL.aim&&PL.armed?0.3:1),mx=clamp(e.movementX,-200,200),my=clamp(e.movementY,-200,200)*(QUAL.inv?-1:1);
+addEventListener('mousemove',e=>{if(!PLK)return;lookBy(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200)*(QUAL.inv?-1:1))});
+function lookBy(mx,my){const k=0.0023*QUAL.sens*(PL.aim&&PL.armed?0.3:1);
   if(PL.cab&&PL.cab.seat==null&&!PL.cab.hang)PL.cab.ly-=mx*k;
   else if(PL.car||PL.boat||PL.ferHelm||PL.ride||PL.anim||PL.cuffT>0||PL.ko>0||PL.sitOn||PL.fsit!=null){lookYaw=clamp(lookYaw-mx*k,-2.8,2.8);lookT=simT}else if(!PL.bush)PL.yaw-=mx*k;else PL.yaw-=mx*k;
-  if(FP)FPP=clamp(FPP-my*k,-1.35,1.35);else camPitch=clamp(camPitch+my*k,-0.2,1.25)});
+  if(FP)FPP=clamp(FPP-my*k,-1.35,1.35);else camPitch=clamp(camPitch+my*k,-0.2,1.25)}
+// ---- touch: a stick on the left half (push it to the rim to run), drag anywhere else to look, buttons on the right
+if(TOUCH.on){const joy=$('#joy'),knob=$('#joyK'),JR=56;let jid=null,jcx=0,jcy=0,lid=null,lpx=0,lpy=0;
+  const home=()=>{joy.style.left='';joy.style.top='';joy.style.bottom='';joy.classList.remove('on');knob.style.transform='';TOUCH.jx=TOUCH.jy=0;setJ()};
+  const setJ=()=>{const dz=0.3,m=Math.hypot(TOUCH.jx,TOUCH.jy);keys.KeyW=TOUCH.jy<-dz;keys.KeyS=TOUCH.jy>dz;keys.KeyA=TOUCH.jx<-dz;keys.KeyD=TOUCH.jx>dz;keys.ShiftLeft=m>0.92&&TOUCH.jy<0&&!PL.car&&!PL.boat};
+  const moveJ=e=>{let dx=e.clientX-jcx,dy=e.clientY-jcy;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d}knob.style.transform=`translate(${dx}px,${dy}px)`;TOUCH.jx=dx/JR;TOUCH.jy=dy/JR;setJ()};
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();
+    if(jid===null&&e.clientX<innerWidth*0.45&&e.clientY>innerHeight*0.3){jid=e.pointerId;jcx=e.clientX;jcy=e.clientY;joy.style.left=(jcx-62)+'px';joy.style.top=(jcy-62)+'px';joy.style.bottom='auto';joy.classList.add('on');moveJ(e)}
+    else if(lid===null){lid=e.pointerId;lpx=e.clientX;lpy=e.clientY}
+    try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+  canvas.addEventListener('pointermove',e=>{if(e.pointerId===jid)moveJ(e);else if(e.pointerId===lid){const dx=e.clientX-lpx,dy=e.clientY-lpy;lpx=e.clientX;lpy=e.clientY;if(!mapOpen)lookBy(dx*1.9,dy*1.9*(QUAL.inv?-1:1))}});
+  const up=e=>{if(e.pointerId===jid){jid=null;home()}if(e.pointerId===lid)lid=null};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up);
+  // buttons: each reacts on touch-down, and lights while held
+  const btn=(id,down,upf)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('dn');try{b.setPointerCapture(e.pointerId)}catch(_){}down()});
+    const u=e=>{b.classList.remove('dn');upf&&upf()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('contextmenu',e=>e.preventDefault())};
+  btn('#tAtk',()=>{punch();JETW.mouse=true},()=>{JETW.mouse=false});
+  btn('#tJump',()=>{keys.Space=true},()=>{keys.Space=false});
+  btn('#tUse',()=>useE());
+  btn('#tR',()=>{if(PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.ride)reloadGun();else useR()});
+  btn('#tCam',()=>{setFP(!FP);if(INT.inn||(LMI&&LMI.cur))fpWas=null});
+  btn('#tDn',()=>{keys.KeyC=true},()=>{keys.KeyC=false});
+  // labels follow what you are doing
+  setInterval(()=>{const veh=PL.car||PL.boat||PL.ferHelm;$('#tAtk').textContent=PL.armed&&!WEAP[PL.wpn]?.melee?'◎':'✊';$('#tJump').textContent=veh?'■':PL.swim?'⤒':'⤒';
+    $('#tJump').setAttribute('aria-label',veh?'Brake':'Jump');$('#tDn').hidden=!PL.swim;$('#tc').hidden=mapOpen||!walking},200);
+  addEventListener('blur',()=>{jid=lid=null;home();JETW.mouse=false})}
 function keysMove(dt){const P=PEDS[0];P.fpBody=FP;
   if(PL.cuffT>0){PL.cuffT-=dt;P.amp=0;P.hid=false;P.cuff=Math.min(1,(P.cuff||0)+dt*1.5);P.armUp=P.cuff<0.5?2:0;P.sit=0;if(PL.cuffT<=0)finishArrest();placeCam(dt);return}
   if(P.stag>0)P.stag=Math.max(0,P.stag-dt*2.2);if(PL.hp<100&&simT-(PL.hurtT??-99)>6)PL.hp=Math.min(100,PL.hp+4*dt);
@@ -5928,11 +5992,11 @@ function keysMove(dt){const P=PEDS[0];P.fpBody=FP;
   if(PL.bush){const turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);PL.yaw-=turn*2.2*dt;P.hid=true;P.x=PL.x;P.z=PL.z;P.yaw=PL.yaw;if(keys.KeyW||keys.ArrowUp)leaveBush();placeCam(dt);return}
   P.hid=false;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);let turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),strafe=0;
-  if(PLK&&!PL.swim){strafe=turn;turn=0}
+  if((PLK||TOUCH.on)&&!PL.swim){strafe=turn;turn=0}
   const fast=keys.ShiftLeft||keys.ShiftRight;
   PL.tv=(PL.tv||0)+(turn*(PL.swim?1.6:2.6)-(PL.tv||0))*Math.min(1,dt*9);PL.yaw-=PL.tv*dt;
-  const target=f>0?(PL.swim?(fast?0.24:0.13):fast?0.75:0.26):f<0?(PL.swim?-0.06:-0.12):0;
-  PL.spd+=clamp(target-PL.spd,-dt*2.2,dt*(fast?1.6:1.3));PL.sst=(PL.sst||0)+clamp(strafe*(fast?0.4:0.2)-(PL.sst||0),-dt*2,dt*2);
+  const target=f>0?(PL.swim?(fast?0.24:0.13):fast?1.05:0.42):f<0?(PL.swim?-0.06:-0.2):0;
+  PL.spd+=clamp(target-PL.spd,-dt*2.6,dt*(fast?2.4:2.0));PL.sst=(PL.sst||0)+clamp(strafe*(PL.swim?0.12:fast?0.6:0.32)-(PL.sst||0),-dt*2.6,dt*2.6);
   const surge=PL.swim&&P.swimM===2?(f=>f<0.3?0.75:f<0.55?0.45:f<0.8?1.7:0.95)(((P.ph/6.2832)%1+1)%1):1,sp=PL.spd*dt*surge,ss=PL.sst*dt,fx=Math.sin(PL.yaw),fz=Math.cos(PL.yaw),dx=fx*sp-fz*ss,dz=fz*sp+fx*ss;
   surfAt(PL.x,PL.z,PL.y+0.1);const curK=SURF_KIND;
   let nx=PL.x+dx,nz=PL.z+dz;
@@ -6026,7 +6090,7 @@ function placeCam(dt){if(!(FP&&PL.car))setFov(PL.aim&&PL.armed?QUAL.fov/(WEAP[PL
 
 // ---- punches: a jab, a cross, a hook; people stagger, and go down after a few
 let punchQ=false;
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(!PLK&&walking&&!mapOpen&&canvas.requestPointerLock){try{canvas.requestPointerLock()}catch(_){}}else punch();canvas.focus?.()});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||TOUCH.on)return;if(!PLK&&walking&&!mapOpen&&canvas.requestPointerLock){try{canvas.requestPointerLock()}catch(_){}}else punch();canvas.focus?.()});
 canvas.addEventListener('pointerdown',e=>{if(e.button===2&&PL.armed&&(ECON.up.scope||WEAP[PL.wpn]?.scoped)&&!WEAP[PL.wpn]?.melee)PL.aim=true});addEventListener('pointerup',e=>{if(e.button===2)PL.aim=false});
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(PL.armed&&!WEAP[PL.wpn]?.melee&&(ECON.up.scope||WEAP[PL.wpn]?.scoped))return;if(PLK)pickAt({clientX:innerWidth/2,clientY:innerHeight/2,target:canvas});else pickAt(e)});
 function punch(){if(PL.armed&&!WEAP[PL.wpn]?.melee&&!PL.car&&!PL.boat&&!PL.ride&&!PL.fer&&!PL.swim&&!(PL.ko>0)&&!PL.anim&&!(PL.cuffT>0)&&!PL.bush){fireHand();return}if(PL.car||PL.boat||PL.ferHelm||PL.ko>0||PL.swim||PL.ride||PL.anim||PL.cuffT>0||PL.bush)return;punchQ=true}
@@ -6721,7 +6785,7 @@ function frame(){
   renderer.render(scene,camera);updateLabels();
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();pr=resPR();renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);if(typeof resNow==='function')resNow()});
-function setRes(h){RRES.h=h;try{localStorage.setItem('sfRes',h)}catch(e){}pr=resPR();renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);for(const b of document.querySelectorAll('#resSeg button'))b.setAttribute('aria-pressed',+b.dataset.h===h);resNow()}
+function setRes(h){RRES.h=h;try{localStorage.setItem(MOBILE?'sfResM':'sfRes',h)}catch(e){}pr=resPR();renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);for(const b of document.querySelectorAll('#resSeg button'))b.setAttribute('aria-pressed',+b.dataset.h===h);resNow()}
 function resNow(){const el=document.getElementById('resNow');if(el){const w=Math.round(innerWidth*pr),hh=Math.round(innerHeight*pr);el.textContent='Drawing '+w+' × '+hh+' pixels'+(RRES.h?'':' (your screen)')+(hh>1500?' · needs a fast graphics card':'')}}
 for(const b of document.querySelectorAll('#resSeg button'))b.onclick=()=>setRes(+b.dataset.h);setRes(RRES.h);
 function applyQual(){const P=QUAL.P;for(const b of document.querySelectorAll('#qSeg button'))b.setAttribute('aria-pressed',+b.dataset.q===QUAL.g);
@@ -6754,7 +6818,7 @@ console.log('border pts',BORD.length,'cranes',(meta.cranes||[]).length,'building
   $$('#chips').addEventListener('click',()=>openD('#places',false));
   // ---- pause menu (Esc or P, or whenever the mouse lock is lost)
   const PM=$$('#pauseMenu');
-  const lockMouse=()=>{if(!canvas.requestPointerLock||PLK)return;try{const r=canvas.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}};
+  const lockMouse=()=>{if(!canvas.requestPointerLock||PLK||TOUCH.on)return;try{const r=canvas.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}};
   {const nk=$$('#mpNick'),cd=$$('#mpCode');nk.value=MP.nick;for(const el of[nk,cd]){el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&el===cd)$$('#mpJoin').click()});el.addEventListener('keyup',e=>e.stopPropagation())}
     nk.oninput=()=>{const v=mpClean(nk.value,20);if(v){MP.nick=v;try{localStorage.setItem('sfNick',v)}catch(e){}mpSend(true);mpList()}};
     $$('#mpHost').onclick=()=>{const c=mpNewCode();MP.hosting=true;mpStart('private',c).then(()=>{if(MP.net)MP.hosting=true;mpUI()})};
