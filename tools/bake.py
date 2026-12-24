@@ -1,7 +1,9 @@
 # Bakes OpenStreetMap + elevation data into compact files for the 3D page.
 # Run: python -I tools/bake.py <raw folder from tools/fetch_osm.py> <out folder>, then python -I tools/pack.py <out folder>,
 # copy the .bin/.png/meta.json into data/, and rebuild data/bundle.js with tools/build_bundle.py.
-import json, math, os, re, sys, glob, struct, random
+import json, math, os, re, sys, glob, struct, random, time, pickle, hashlib
+_T0 = time.time(); _pr = print
+def print(*a): _pr('%5.0fs' % (time.time()-_T0), *a, flush=True)
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 RAW, OUT = sys.argv[1], sys.argv[2]
@@ -14,15 +16,15 @@ KX = (111412.84*math.cos(phi) - 93.5*math.cos(3*phi)) / 10   # units per degree 
 KZ = (111132.92 - 559.82*math.cos(2*phi) + 1.175*math.cos(4*phi)) / 10
 def P(lon, lat): return ((lon-LON0)*KX, -(lat-LAT0)*KZ)
 def LL(x, z): return (LON0 + x/KX, LAT0 - z/KZ)
-TX0, TX1, TZ0, TZ1 = -770, 2300, -1240, 895   # east and south far enough for Alameda and Oakland Airport
-ORG = (765, 0)              # coordinates are stored in 16ths of a unit as int16, relative to this point, so the map can be 4000 units wide
-def rel(a): a = np.array(a, dtype=np.float64).reshape(-1, 2); return np.round((a - ORG)*16).astype(np.int16)
+TX0, TX1, TZ0, TZ1 = -2500, 2300, -2300, 1900   # Dogtown (Marin) to Oakland Airport, San Pablo to San Bruno and SFO
+# coordinates are stored in 16ths of a unit: buildings as an int16 whole-unit corner each plus int16 offsets, road points as int32, trees as uint16 in 13ths from the corner
+def fx16(a): return np.round(np.array(a, dtype=np.float64).reshape(-1, 2)*16).astype(np.int32)
 SS = 2                      # mask supersampling (px per unit at draw time)
 MW, MH = (TX1-TX0), (TZ1-TZ0)
 def px(x, z, s=SS): return ((x-TX0)*s, (z-TZ0)*s)
 def load(n):
     els, seen = [], set()
-    for f in (n, n+'_n', n+'_n2', n+'_a'):   # _a: Alameda and Oakland Airport (tools/fetch_alameda.py)
+    for f in (n, n+'_n', n+'_n2', n+'_a', n+'_mw', n+'_me', n+'_eb', n+'_pn', n+'_mg', n+'_sf'):   # _a: Alameda and Oakland Airport; _mw, _me, _eb, _pn: tools/fetch_region.py
         fn = os.path.join(RAW, f+'.json')
         if not os.path.exists(fn): continue
         for e in json.load(open(fn, encoding='utf-8'))['elements']:
@@ -76,17 +78,16 @@ ALAMEDA_BORDER = [(-122.3450, 37.7020), (-122.3100, 37.6935), (-122.2700, 37.691
 bnd = json.load(open(os.path.join(RAW, 'boundary.json'), encoding='utf-8'))['elements'][0]
 south = sorted({(round(g['lon'], 6), round(g['lat'], 6)) for m in bnd['members'] if m['type'] == 'way' for g in m.get('geometry', [])
                 if g['lat'] < 37.712 and -122.522 < g['lon'] < -122.37})
-BORDER_LL = [(-122.5235, 37.7082)] + [(lo, la) for lo, la in south] + [
-    (-122.362, 37.7083),
-    ALAMEDA_BORDER, (-122.28698, 37.80842), (-122.28925, 37.81635),   # West Oakland, out to the BART station
-    (-122.292, 37.8220), (-122.293, 37.8320),   # Oakland touchdown, toll plaza, port cranes
-    (-122.305, 37.8380), (-122.330, 37.8360), (-122.358, 37.8410), (-122.380, 37.8420),   # north of Treasure Island
-    (-122.405, 37.8470), (-122.4125, 37.8580), (-122.4140, 37.8720), (-122.4280, 37.8800),  # Angel Island
-    (-122.4405, 37.8775), (-122.4440, 37.8690), (-122.4520, 37.8590), (-122.4650, 37.8540), # Raccoon Strait, Richardson Bay mouth
-    (-122.4745, 37.8600), (-122.4775, 37.8680), (-122.4870, 37.8680),                      # Sausalito waterfront and Old Town
-    (-122.4975, 37.8580), (-122.5010, 37.8430), (-122.5040, 37.8300), (-122.5060, 37.8190), # over the Headlands ridge to the ocean
-    (-122.5170, 37.8050), (-122.5250, 37.7900), (-122.5250, 37.7600)]
-BORDER_LL = [q for p in BORDER_LL for q in (p if isinstance(p, list) else [p])]
+BORDER_LL = [(-122.5290, 37.6000), (-122.4600, 37.6000), (-122.3450, 37.6000),            # Pacifica, San Bruno, the south end of SFO
+    (-122.3300, 37.6500), (-122.3100, 37.6900), (-122.2700, 37.6890), (-122.2350, 37.6895), (-122.2050, 37.6900), (-122.1850, 37.6990),
+    (-122.1880, 37.7140), (-122.1980, 37.7260), (-122.2100, 37.7350), (-122.2200, 37.7440), (-122.2222, 37.7590), (-122.2228, 37.7620),
+    (-122.2252, 37.7658), (-122.2298, 37.7689), (-122.2330, 37.7760), (-122.2330, 37.7900), (-122.2370, 37.8060),            # the Oakland flats, Lake Merritt
+    (-122.2380, 37.8220), (-122.2400, 37.8420), (-122.2400, 37.8590), (-122.2450, 37.8760), (-122.2560, 37.8900),           # Rockridge, Claremont, the campus, the Berkeley hills
+    (-122.2720, 37.9080), (-122.2850, 37.9230), (-122.2990, 37.9400), (-122.3150, 37.9550), (-122.3190, 37.9720),           # Kensington, El Cerrito, San Pablo
+    (-122.3850, 37.9740), (-122.4500, 37.9700), (-122.4800, 37.9760), (-122.5400, 37.9760), (-122.5680, 37.9760),           # San Pablo Bay, San Rafael, San Anselmo
+    (-122.5700, 37.9560), (-122.5760, 37.9360), (-122.5900, 37.9270), (-122.6080, 37.9230), (-122.6400, 37.9200),           # Ross valley, Mount Tamalpais
+    (-122.6700, 37.9360), (-122.6960, 37.9480), (-122.7200, 37.9440), (-122.7230, 37.9100), (-122.7140, 37.8900),           # Bolinas Ridge, Dogtown, Bolinas
+    (-122.6500, 37.8780), (-122.6050, 37.8560), (-122.5650, 37.8280), (-122.5400, 37.8080), (-122.5290, 37.7850)]
 BORDER = [P(lo, la) for lo, la in BORDER_LL]
 inbImg = Image.new('L', (MW*SS, MH*SS), 0); ImageDraw.Draw(inbImg).polygon([px(*p) for p in BORDER], fill=255)
 INB = np.array(inbImg)
@@ -101,16 +102,47 @@ L = Image.new('L', (MW*SS, MH*SS), 128); d = ImageDraw.Draw(L)
 for el in load('coast'):
     g = geom(el)
     if len(g) > 1: d.line([px(*p) for p in g], fill=255, width=3)
-for lon, lat in [(-122.46, 37.862), (-122.44, 37.872), (-122.52, 37.815), (-122.525, 37.75), (-122.36, 37.80), (-122.40, 37.83), (-122.47, 37.835), (-122.33, 37.75),
+SEEDS, SEEDLL = [], []
+DRY = {'Marin': (-122.596, 37.915), 'San Francisco': (-122.443, 37.76), 'Oakland': (-122.26, 37.82), 'Richmond': (-122.35, 37.94), 'San Bruno': (-122.43, 37.62), 'Alameda': (-122.25, 37.765), 'Tiburon': (-122.462, 37.885)}   # never sea
+for lon, lat in [(-122.70, 37.70), (-122.70, 37.86), (-122.60, 37.80), (-122.55, 37.65), (-122.36, 37.65), (-122.43, 37.93), (-122.40, 37.90), (-122.36, 37.87), (-122.42, 37.965), (-122.47, 37.90), (-122.50, 37.945),
+                 (-122.46, 37.862), (-122.44, 37.872), (-122.52, 37.815), (-122.527, 37.75), (-122.36, 37.80), (-122.40, 37.83), (-122.47, 37.835), (-122.33, 37.75),
                  (-122.30, 37.748), (-122.25, 37.695)]:   # bay round Alameda and OAK, San Leandro Bay, the estuary
     x, y = px(*P(lon, lat)); x, y = int(x), int(y)
-    if 0 <= x < MW*SS and 0 <= y < MH*SS and L.getpixel((x, y)) == 128: ImageDraw.floodfill(L, (x, y), 0)
-A = np.array(L); land = (A > 0).astype(np.uint8)*255
+    if 0 <= x < MW*SS and 0 <= y < MH*SS: SEEDS.append((x, y)); SEEDLL.append((lon, lat))
+# the sea: everything reachable from the seeds without crossing the coastline (runs of open pixels in each row, joined where they touch the row above)
+def flood(A, seeds):
+    op = A == 128; par, runs, prev = [], [], []
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for y in range(op.shape[0]):
+        e = np.flatnonzero(np.diff(np.concatenate(([False], op[y], [False])).view(np.int8))).tolist(); cur = []; k = 0
+        for x0, x1 in zip(e[::2], e[1::2]):
+            i = len(par); par.append(i); cur.append((x0, x1, i))
+            while k < len(prev) and prev[k][1] <= x0: k += 1
+            q = k
+            while q < len(prev) and prev[q][0] < x1:
+                r, t = find(prev[q][2]), find(i)
+                if r != t: par[max(r, t)] = min(r, t)
+                q += 1
+        runs.append(cur); prev = cur
+    at = lambda lon, lat: next((find(i) for x, y in [tuple(int(c) for c in px(*P(lon, lat)))] for x0, x1, i in runs[y] if x0 <= x < x1), None)
+    dry = {n: at(*q) for n, q in DRY.items()}; want = set()
+    for (x, y), ll in zip(seeds, SEEDLL):
+        c = next((find(i) for x0, x1, i in runs[y] if x0 <= x < x1), None); bad = [n for n, d_ in dry.items() if d_ == c and c is not None]
+        if bad: print(' a sea seed is on land', ll, bad)
+        elif c is not None: want.add(c)
+    F = np.zeros_like(op)
+    for y, cur in enumerate(runs):
+        for x0, x1, i in cur:
+            if find(i) in want: F[y, x0:x1] = True
+    return F
+A = np.array(L); A[flood(A, SEEDS)] = 0; land = (A > 0).astype(np.uint8)*255
 land[A == 255] = 255
 Lm = Image.fromarray(land); d = ImageDraw.Draw(Lm)
 # San Leandro Bay has no coastline in OSM, only its outline as a bay (tools/fetch_alameda.py): cut it out of the land
 for o, i, t in areas(load('bay')):
-    if t.get('name') == 'San Leandro Bay': fill(d, o, i, 0, bg=255)
+    if t.get('name') in ('San Leandro Bay', 'Bolinas Lagoon', 'Richardson Bay', 'San Rafael Bay', 'Lake Merritt'): fill(d, o, i, 0, bg=255)
 for o, i, t in areas(load('piers')):
     fill(d, o, i, 255, bg=255)
 for el in load('piers'):
@@ -140,7 +172,8 @@ for o, i, t in garr:
     elif t.get('natural') in ('scrub', 'grassland', 'heath'): fill(dsc, o, i, 255)
     else: fill(dg, o, i, 255)
 for o, i, t in areas(load('sand')): fill(ds, o, i, 255)
-G = np.array(grass); W_ = np.array(wood); SC = np.array(scrub); SA = np.array(sand)
+def trim(im): return np.array(im.filter(ImageFilter.MinFilter(3)))   # 5 m off every edge
+G = trim(grass); W_ = trim(wood); SC = trim(scrub); SA = np.array(sand)
 
 # ---------------- roads (also rasterised so trees avoid them)
 print('roads')
@@ -190,7 +223,7 @@ print(' ways', len(ways), 'nodes', len(nodes))
 # find the big-bridge ways by name (name-based check above) and report
 ROAD = np.array(roadImg)
 # freeway verges and interchange infields: landscaped (grass, shrubs, trees) like Caltrans planting along SF freeways
-VERGE = np.array(fwyImg.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.MaxFilter(17)))  # about 80 m either side
+VERGE = np.array(fwyImg.filter(ImageFilter.MaxFilter(9)))  # about 20 m either side
 
 # ---------------- buildings
 print('buildings')
@@ -211,58 +244,70 @@ def pnum(v):
     except: return None
     if m.group(2) in ('ft', 'feet', "'"): n *= 0.3048
     return n
-def simplify(r, tol):
-    if len(r) < 4: return r
-    a, b = np.array(r[0]), np.array(r[-1]); ab = b-a; L2 = ab.dot(ab); dmax, idx = 0, 0
-    for k in range(1, len(r)-1):
-        p = np.array(r[k])
-        dd = np.linalg.norm(p-a) if L2 < 1e-12 else abs(ab[0]*(p-a)[1]-ab[1]*(p-a)[0])/math.sqrt(L2)
-        if dd > dmax: dmax, idx = dd, k
-    if dmax > tol: return simplify(r[:idx+1], tol)[:-1] + simplify(r[idx:], tol)
-    return [r[0], r[-1]]
-bldImg = Image.new('L', (MW*SS, MH*SS), 0); db = ImageDraw.Draw(bldImg)
-seen = set(); B = []; stats = {'h': 0, 'lv': 0, 'def': 0}
-for fn in sorted(glob.glob(os.path.join(RAW, 'bld_*.json'))):
-    els = json.load(open(fn, encoding='utf-8'))['elements']
-    for el in els:
-        key = (el['type'], el['id'])
-        if key in seen: continue
-        seen.add(key)
-        t = el.get('tags', {})
-        if 'building' not in t or t.get('building') in ('no', 'construction') and 'height' not in t: continue
-        rings = [o for o in next(areas([el]), ([], [], {}))[0]]
-        for r in rings:
-            if len(r) < 4: continue
-            if r[0] == r[-1]: r = r[:-1]
-            cx = sum(p[0] for p in r)/len(r); cz = sum(p[1] for p in r)/len(r)
-            if not (TX0+2 < cx < TX1-2 and TZ0+2 < cz < TZ1-2) or not inside(cx, cz): continue
-            if any(math.hypot(cx-ex, cz-ez) < er for ex, ez, er in EXCL): continue
-            r = simplify(r + [r[0]], 0.04)[:-1]
-            if len(r) < 3: continue
-            r = r[:250]
-            area = 0.5*sum(r[k][0]*r[k-1][1]-r[k-1][0]*r[k][1] for k in range(len(r)))
-            if abs(area) < 0.04: continue
-            sx = max(p[0] for p in r)-min(p[0] for p in r); sz = max(p[1] for p in r)-min(p[1] for p in r)
-            if max(sx, sz) > 60 and abs(area) < 0.05*sx*sz: continue   # a broken outline: a long sliver across the map
-            if area < 0: r = r[::-1]   # consistent winding
-            bt = t.get('building', 'yes'); kind = KIND.get(bt, 0)
-            hgt = pnum(t.get('height')) or pnum(t.get('building:height'))
-            mh = pnum(t.get('min_height')) or 0
-            if hgt: stats['h'] += 1
-            else:
-                lv = pnum(t.get('building:levels'))
-                if lv: hgt = lv*3.2 + 1.5; stats['lv'] += 1
+def simplify(r, tol):   # Douglas-Peucker
+    n = len(r)
+    if n < 4: return r
+    keep = [False]*n; keep[0] = keep[-1] = True; st = [(0, n-1)]
+    while st:
+        i, j = st.pop()
+        if j - i < 2: continue
+        ax, az = r[i][0], r[i][1]; dx, dz = r[j][0]-ax, r[j][1]-az; L = math.hypot(dx, dz); m, q = 0, 0
+        for k in range(i+1, j):
+            u, v = r[k][0]-ax, r[k][1]-az; d_ = math.hypot(u, v) if L < 1e-6 else abs(dx*v-dz*u)/L
+            if d_ > m: m, q = d_, k
+        if m > tol: keep[q] = True; st.append((i, q)); st.append((q, j))
+    return [p for p, k in zip(r, keep) if k]
+# reading the building files is the slow part: the result is kept next to them and reused while they, and the border, stay the same
+FNS = sorted(glob.glob(os.path.join(RAW, 'bld_*.json')))
+BK = hashlib.md5(repr([(os.path.basename(f), os.path.getsize(f)) for f in FNS] + BORDER + EXCL + [TX0, TX1, TZ0, TZ1, 'v2']).encode()).hexdigest()[:12]
+BC = os.path.join(RAW, 'cache_bld_%s.pkl' % BK)
+if os.path.exists(BC): B, stats, bldImg = pickle.load(open(BC, 'rb'))
+else:
+    bldImg = Image.new('L', (MW*SS, MH*SS), 0); db = ImageDraw.Draw(bldImg)
+    seen = set(); B = []; stats = {'h': 0, 'lv': 0, 'def': 0}
+    for fn in FNS:
+        els = json.load(open(fn, encoding='utf-8'))['elements']
+        for el in els:
+            key = (el['type'], el['id'])
+            if key in seen: continue
+            seen.add(key)
+            t = el.get('tags', {})
+            if 'building' not in t or t.get('building') in ('no', 'construction') and 'height' not in t: continue
+            rings = [o for o in next(areas([el]), ([], [], {}))[0]]
+            for r in rings:
+                if len(r) < 4: continue
+                if r[0] == r[-1]: r = r[:-1]
+                cx = sum(p[0] for p in r)/len(r); cz = sum(p[1] for p in r)/len(r)
+                if not (TX0+2 < cx < TX1-2 and TZ0+2 < cz < TZ1-2) or not inside(cx, cz): continue
+                if any(math.hypot(cx-ex, cz-ez) < er for ex, ez, er in EXCL): continue
+                r = simplify(r + [r[0]], 0.04)[:-1]
+                if len(r) < 3: continue
+                r = r[:250]
+                area = 0.5*sum(r[k][0]*r[k-1][1]-r[k-1][0]*r[k][1] for k in range(len(r)))
+                if abs(area) < 0.04: continue
+                if abs(area) < 0.24 and not (-770 < cx < 700 and -700 < cz < 690): continue   # garden sheds outside San Francisco
+                sx = max(p[0] for p in r)-min(p[0] for p in r); sz = max(p[1] for p in r)-min(p[1] for p in r)
+                if max(sx, sz) > 60 and abs(area) < 0.05*sx*sz: continue   # a broken outline: a long sliver across the map
+                if area < 0: r = r[::-1]   # consistent winding
+                bt = t.get('building', 'yes'); kind = KIND.get(bt, 0)
+                hgt = pnum(t.get('height')) or pnum(t.get('building:height'))
+                mh = pnum(t.get('min_height')) or 0
+                if hgt: stats['h'] += 1
                 else:
-                    stats['def'] += 1
-                    hgt = {1: 9.5, 2: 12, 3: 6, 4: 13}.get(kind, 9) * (0.8 + 0.4*random.random())
-                    if bt in ('shed', 'garage', 'carport', 'roof', 'garages'): hgt = 3.5
-            if bt == 'roof' and not mh: mh = max(0, hgt-1.2)
-            hgt = max(2.5, min(hgt, 330)); mh = min(mh, hgt-0.5)
-            if kind == 0:
-                kind = 1 if hgt < 16 and abs(area) < 3.5 else (2 if hgt >= 16 else 0)
-            B.append((r, hgt, mh, kind))
-            db.polygon([px(*p) for p in r], fill=255)
-print(' buildings', len(B), stats)
+                    lv = pnum(t.get('building:levels'))
+                    if lv: hgt = lv*3.2 + 1.5; stats['lv'] += 1
+                    else:
+                        stats['def'] += 1
+                        hgt = {1: 9.5, 2: 12, 3: 6, 4: 13}.get(kind, 9) * (0.8 + 0.4*random.random())
+                        if bt in ('shed', 'garage', 'carport', 'roof', 'garages'): hgt = 3.5
+                if bt == 'roof' and not mh: mh = max(0, hgt-1.2)
+                hgt = max(2.5, min(hgt, 330)); mh = min(mh, hgt-0.5)
+                if kind == 0:
+                    kind = 1 if hgt < 16 and abs(area) < 3.5 else (2 if hgt >= 16 else 0)
+                B.append((r, hgt, mh, kind))
+                db.polygon([px(*p) for p in r], fill=255)
+    print(' buildings', len(B), stats)
+    pickle.dump((B, stats, bldImg), open(BC, 'wb'), 4)
 BLD = np.array(bldImg)
 
 # ---------------- airport (Oakland International): runways, taxiways, aprons, gates; the airfield between them is grass
@@ -315,6 +360,10 @@ grassD[landD < 40] = 0; woodD[landD < 40] = 0; sandD[landD < 40] = 0
 inbD = down(INB); inbD = np.where(inbD > 127, 255, 96).astype(np.uint8)
 Image.fromarray(np.dstack([landD, grassD, sandD, inbD]), 'RGBA').save(os.path.join(OUT, 'maskA.png'), optimize=True)
 Image.fromarray(np.dstack([woodD, scrubD, lakeD])).save(os.path.join(OUT, 'maskB.png'), optimize=True)
+
+half = lambda a: np.array(Image.fromarray(a).resize((MW//2, MH//2), Image.BOX))
+Image.fromarray(np.dstack([half(a) for a in (landD, grassD, sandD, inbD)]), 'RGBA').save(os.path.join(OUT, 'maskAs.png'), optimize=True)
+Image.fromarray(np.dstack([half(a) for a in (woodD, scrubD, lakeD)])).save(os.path.join(OUT, 'maskBs.png'), optimize=True)
 
 # ---------------- elevation (Terrarium z13 tiles)
 print('elevation')
@@ -378,10 +427,14 @@ cnt = np.array([len(b[0]) for b in B], np.uint8)
 hh = np.array([round(b[1]*10) for b in B], np.uint16)
 mh = np.array([round(b[2]*10) for b in B], np.uint16)
 kd = np.array([b[3] for b in B], np.uint8)
-co = rel([c for b in B for p in b[0] for c in p]).reshape(-1)
+vs = fx16([c for b in B for p in b[0] for c in p]); st = np.concatenate([[0], np.cumsum(cnt.astype(np.int64))])
+base = np.array([[vs[a:b, 0].min()//16, vs[a:b, 1].min()//16] for a, b in zip(st[:-1], st[1:])], np.int32)
+off = vs - np.repeat(base, cnt, axis=0)*16
+assert off.min() >= 0 and off.max() < 32767
+def split(a): a = a.astype('<u2').reshape(-1); return (a & 255).astype(np.uint8).tobytes() + (a >> 8).astype(np.uint8).tobytes()   # low bytes, then high bytes: packs smaller
 with open(os.path.join(OUT, 'bld.bin'), 'wb') as f:
-    f.write(struct.pack('<II', len(B), len(co)//2))
-    f.write(co.tobytes()); f.write(hh.tobytes()); f.write(mh.tobytes()); f.write(cnt.tobytes()); f.write(kd.tobytes())
+    f.write(struct.pack('<II', len(B), len(vs)))
+    f.write(split(base.astype(np.int16).view(np.uint16))); f.write(split(off)); f.write(split(hh)); f.write(split(mh)); f.write(cnt.tobytes()); f.write(kd.tobytes())
 
 # ---------------- write roads
 print('write roads')
@@ -389,10 +442,64 @@ refs = np.array([r for w in ways for r in w[5]], np.uint32)
 rs = np.cumsum([0]+[len(w[5]) for w in ways])[:-1].astype(np.uint32)
 with open(os.path.join(OUT, 'roads.bin'), 'wb') as f:
     f.write(struct.pack('<III', len(ways), len(nodes), len(refs)))
-    f.write(rel(nodes).tobytes()); f.write(refs.tobytes()); f.write(rs.tobytes())
+    f.write(fx16(nodes).astype('<i4').tobytes()); f.write(refs.tobytes()); f.write(rs.tobytes())
     f.write(np.array([len(w[5]) for w in ways], np.uint16).tobytes()); f.write(np.array([w[4] for w in ways], np.uint16).tobytes())
     f.write(np.array([w[0] for w in ways], np.uint8).tobytes()); f.write(np.array([w[1] for w in ways], np.uint8).tobytes())
     f.write(np.array([w[2]+128 for w in ways], np.uint8).tobytes()); f.write(np.array([w[3] for w in ways], np.uint8).tobytes())
+
+# ---------------- park paths, courts, fields and playgrounds: thin things the 10 m masks cannot hold, drawn as their own shapes near the player
+PK = ((G > 0) | (W_ > 0) | (SC > 0) | (SA > 0)) & (INB > 0) & (LAND > 128)
+def inPark(x, z):
+    u, v = int((x-TX0)*SS), int((z-TZ0)*SS)
+    return 0 <= u < MW*SS and 0 <= v < MH*SS and PK[v, u] and not ROAD[v, u] and not BLD[v, u] and not LAKE[v, u]
+PATHS = []
+def dense(g, step=0.8):
+    out = [g[0]]
+    for a, b in zip(g, g[1:]):
+        n = max(1, int(math.hypot(b[0]-a[0], b[1]-a[1])/step))
+        out += [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for k in range(1, n+1)]
+    return out
+for el in load('paths'):
+    t = el.get('tags', {})
+    if t.get('footway') in ('sidewalk', 'crossing', 'traffic_island') or t.get('tunnel', 'no') != 'no' or t.get('indoor') == 'yes' or t.get('bridge', 'no') != 'no' or t.get('area') == 'yes': continue
+    g = geom(el)
+    if len(g) < 2: continue
+    kd_ = 1 if t.get('surface') in ('asphalt', 'concrete', 'paved', 'paving_stones', 'bricks') or t.get('highway') == 'cycleway' else 0
+    if t.get('highway') in ('path', 'track') and not t.get('surface'): kd_ = 0
+    elif not t.get('surface'): kd_ = 1
+    w = {'track': 0.28, 'cycleway': 0.3, 'path': 0.14}.get(t.get('highway'), 0.2)
+    run = []
+    for q in dense(g) + [None]:
+        if q and inPark(*q): run.append(q); continue
+        if len(run) > 3:
+            r = simplify(run, 0.05); PATHS.append((kd_, w, r))
+        run = []
+KP = {'tennis': 1, 'basketball': 2, 'soccer': 3, 'american_football': 3, 'football': 3, 'multi': 3, 'baseball': 4, 'softball': 4}
+PITCH = []
+for o, i, t in areas(load('green')):
+    k = 9 if t.get('leisure') == 'playground' else KP.get(str(t.get('sport', '')).split(';')[0], 5) if t.get('leisure') == 'pitch' else 0
+    if not k: continue
+    for r in o:
+        if len(r) < 4 or not all(inside(*q) for q in r): continue
+        r = simplify(r, 0.06)[:-1]
+        if 3 <= len(r) <= 60: PITCH.append((k, r))
+print(' park paths', len(PATHS), sum(len(p[2]) for p in PATHS), 'pitches', len(PITCH))
+with open(os.path.join(OUT, 'parks.bin'), 'wb') as f:
+    al = [(p[0], round(p[1]*100), p[2]) for p in PATHS] + [(16+k, 0, r) for k, r in PITCH]
+    f.write(struct.pack('<II', len(al), sum(len(a[2]) for a in al)))
+    f.write(fx16([c for a in al for p in a[2] for c in p]).astype('<i4').tobytes()); f.write(np.array([len(a[2]) for a in al], np.uint16).tobytes())
+    f.write(np.array([a[0] for a in al], np.uint8).tobytes()); f.write(np.array([a[1] for a in al], np.uint8).tobytes())
+
+# generated trees keep off the paths and courts (cells of 0.4 units)
+NOPL = set()
+for _, w, r in PATHS:
+    for x, z in dense(r, 0.3):
+        i, j = int(x/0.4), int(z/0.4)
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1): NOPL.add((i+di, j+dj))
+pim = Image.new('L', (MW*SS, MH*SS), 0); pdr = ImageDraw.Draw(pim)
+for k, r in PITCH: pdr.polygon([px(*q) for q in r], fill=1, outline=1)
+PITM = np.array(pim); del pim
 
 # ---------------- trees: mapped street trees + generated trees in woods and parks
 print('trees')
@@ -400,7 +507,7 @@ free = lambda x, z: True
 def ok(x, z, s=SS):
     u, v = int((x-TX0)*s), int((z-TZ0)*s)
     if not (0 <= u < MW*s and 0 <= v < MH*s): return False
-    return INB[v, u] > 0 and LAND[v, u] > 128 and LAKE[v, u] == 0 and ROAD[v, u] == 0 and BLD[v, u] == 0 and SA[v, u] == 0 and AD[v, u] == 0
+    return INB[v, u] > 0 and LAND[v, u] > 128 and LAKE[v, u] == 0 and ROAD[v, u] == 0 and BLD[v, u] == 0 and SA[v, u] == 0 and AD[v, u] == 0 and PITM[v, u] == 0 and (int(x/0.4), int(z/0.4)) not in NOPL
 T = []
 for el in load('trees'):
     x, z = P(el['lon'], el['lat'])
@@ -409,14 +516,26 @@ for el in load('trees'):
 nst = len(T)
 ys_, xs_ = np.nonzero(W_[::2, ::2] > 128)
 for k in np.random.default_rng(3).permutation(len(xs_)):
-    if len(T) > nst + 70000: break
+    if len(T) > nst + 110000: break
     x, z = TX0 + xs_[k] + random.random(), TZ0 + ys_[k] + random.random()
     if random.random() < 0.55 and ok(x, z): T.append((x, z, 1))
 ys_, xs_ = np.nonzero(G[::2, ::2] > 128)
 for k in np.random.default_rng(4).permutation(len(xs_)):
-    if len(T) > nst + 100000: break
+    if len(T) > nst + 150000: break
     x, z = TX0 + xs_[k] + random.random(), TZ0 + ys_[k] + random.random()
-    if random.random() < 0.035 and ok(x, z): T.append((x, z, 2))
+    if random.random() < 0.03 and ok(x, z): T.append((x, z, 2))
+# Golden Gate Park and the Presidio are planted forests: far more trees than an ordinary city park
+im = Image.new('L', (MW, MH), 0); dr = ImageDraw.Draw(im)
+for o, i, t in areas(load('green')):
+    if t.get('name') in ('Golden Gate Park', 'Presidio of San Francisco', 'The Presidio', 'Presidio'):
+        for r in o:
+            if len(r) > 2: dr.polygon([(x-TX0, z-TZ0) for x, z in r], fill=255)
+ys_, xs_ = np.nonzero(np.array(im))
+print(' planted parks cells', len(xs_))
+for k in np.random.default_rng(7).permutation(len(xs_))[:60000]:
+    x, z = TX0 + xs_[k] + random.random(), TZ0 + ys_[k] + random.random()
+    # groves and clearings
+    if math.sin(x*0.11+1.3)*math.cos(z*0.13)+0.6*math.sin(x*0.27+z*0.21) > -0.15 and random.random() < 0.3 and ok(x, z): T.append((x, z, 1))
 ys_, xs_ = np.nonzero(SC[::2, ::2] > 128)
 for k in np.random.default_rng(5).permutation(len(xs_)):
     x, z = TX0 + xs_[k] + random.random(), TZ0 + ys_[k] + random.random()
@@ -428,7 +547,7 @@ for k in np.random.default_rng(6).permutation(len(xs_)):
 print(' trees', len(T), 'mapped', nst)
 with open(os.path.join(OUT, 'trees.bin'), 'wb') as f:
     f.write(struct.pack('<I', len(T)))
-    f.write(rel([c for t in T for c in t[:2]]).tobytes()); f.write(np.array([t[2] for t in T], np.uint8).tobytes())
+    f.write(np.round((np.array([t[:2] for t in T]) - (TX0, TZ0))*13).astype('<u2').tobytes()); f.write(np.array([t[2] for t in T], np.uint8).tobytes())
 
 # ---------------- rail lines (cable cars, streetcars)
 rail = []
@@ -466,7 +585,7 @@ def addNamed(els, kind):
 addNamed(load('green'), 'park'); addNamed(load('sand'), 'beach'); addNamed(load('water'), 'water'); addNamed(load('piers'), 'pier')
 json.dump({'named': NAMED, 'proj': {'lon0': LON0, 'lat0': LAT0, 'kx': KX, 'kz': KZ}, 'ext': [TX0, TX1, TZ0, TZ1], 'res': RES, 'nx': NX, 'nz': NZ,
            'bd': {'ext': [BX0, BX1, BZ0, BZ1], 'res': BR, 'nx': len(bgx)-1, 'nz': len(bgz)-1},
-           'org': list(ORG), 'names': names, 'rail': rail, 'aero': AERO, 'border': [[round(x, 2), round(z, 2)] for x, z in BORDER],
+           'fmt': 2, 'names': names, 'rail': rail, 'aero': AERO, 'border': [[round(x, 2), round(z, 2)] for x, z in BORDER],
            'signals': [[round(c[0], 2), round(c[1], 2)] for c in (P(e['lon'], e['lat']) for e in load('signals')) if inside(*c)],
            'police': [{'n': e['tags']['name'], 'p': [round(c[0], 2), round(c[1], 2)]} for e in load('police')
                       for c in [P(*cen(e))] if inside(*c) and re.search('Police Station|Police Department|Highway Patrol', e.get('tags', {}).get('name', '')) and e['type'] != 'relation'],

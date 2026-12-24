@@ -3,7 +3,7 @@ straight from disk (file://), where browsers block fetch() of local files.
 Run it again whenever a file in data/ changes:  python tools/build_bundle.py"""
 import base64, json, os
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
-names = ['meta.json', 'height.png', 'backdrop.png', 'bld.png', 'roads.png', 'trees.png', 'maskA.png', 'maskB.png', 'doors.png', 'transit.json']
+names = ['meta.json', 'height.png', 'backdrop.png', 'bld.png', 'roads.png', 'trees.png', 'parks.png', 'maskA.png', 'maskB.png', 'maskAs.png', 'maskBs.png', 'doors.png', 'transit.json', 'fast.bin']
 parts = []
 for n in names:
     p = os.path.join(root, n)
