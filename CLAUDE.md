@@ -59,3 +59,56 @@ After changing any other file in `data/`, run `python tools/build_bundle.py` so 
 ## Test file
 
 `index.test.html` was a temporary test copy. It is deleted and the game never needed it. If it shows up again, a session is probably testing.
+
+## Multiplayer: one shared city
+The block "one shared city" (object `SH`, functions `sh*`) lets everyone in a game see the same people, cars, gangs, police, trains, clock and weather. Streets near a player are run by the player who joined first there (`shZone`); others show copies (`p.net` / `c.net`).
+- Random looks or positions that all players must agree on need `seeded(seed, f)`; anything timed needs `simT+SIMO`.
+- New code that hits, kills or moves a person or car must handle copies: see `shTake`, `shHit`, `shTakeCar`.
+- Messages have size limits (`MP.net.cap`; on claude.ai the whole record must stay under 4096 bytes). If the format changes, raise the `sfx-city-v3` topic names and the version `st.u`.
+
+## Bay Bridge onramps and trains
+- `RAMPX` lists short road pieces that count as bridge at the Bay Bridge onramps. Changing it means running `bake_fast.py`. `smoothDecks()` evens out the slopes after loading and is not saved, so changes there need no bake.
+- Muni trains and streetcars can be driven: `v.drv` = this player drives, `v.by` = another player drives, `v.nd` = seconds until a relief operator takes over. Driven trains are shared in the world message as `H.t`; `shRailsIn` skips them.
+- Anything that takes the player off a train must call `cabLeave()` first if `PL.cab.drv` is set.
+- Registers: `tillCash`, `tillLock`, `tillSet`, `tillAdd`. Part of the cash is always locked away.
+
+## Tracks and tunnels
+
+- `trackWalks()` (after `smoothDecks()`) narrows or removes pavement strips that a track runs along in. Not baked, safe to run again.
+- `chains` / `chainY` give every rail line its points and heights: flag 1 tunnel, 2 bridge. Tunnels dip under the street, bridges ride on the road deck with a ramp up to it. The drawn tracks work their own bridge heights out the same way, so change both together.
+- `TRKC` / `nearTrack(x,z)`: cells along every track where no tree, lamp, bush or grass may stand.
+- Muni and Caltrain tunnels: the block after `tunPortal()`. `TUNS.in` and `TUNS.bart` are only shown when the camera is underground. Portals are left out where they would stand in a traffic lane.
+- BART (`MET`): the two tracks are eased 0.72 apart; the height profile has fixed station heights and a slope limit `M`. The Transbay Tube stays under the lowest bay floor nearby.
+- None of this needs `bake_fast.py`.
+
+## People coming and going
+
+- Never switch a person off in plain sight. Check `unseen(x,z,y)` first; otherwise let them walk off (`state:'leave'`), go through a door, or board something. `joinWalk` puts somebody back on a pavement.
+
+## Ballpark (`BP`, functions `bp*`, landmark `oracle`)
+
+- One cycle is `BPER` seconds: gates open at `BPGATE`, then about five innings, then the crowd leaves, then it stands empty. The time comes from the shared city clock, so all players see the same game.
+- Team, league and player names are invented. Keep it that way.
+- The crowd in the seats is instanced; the `NBALL` extra people (role `ball`) are players and walking fans.
+
+## SFO (`SFO`, `sfoBuild`, `sfoGarage`, `jb*`)
+
+- Local frame: `sfL` (world to local) and `sfW` (back). The hall is one level up (height `H`), the gates are at `SFF2`, level with the jet bridges. A real road runs under the hall.
+- Each jet bridge ends at a parked jet's door (`j.jet`). Boarding from the gate or bridge pushes the jet back before it can taxi.
+- `sfGar` keeps grass out from under the terminal and garages.
+
+## Planes, cars and cameras
+
+- `flyTick` moves the flown plane, `airWall` / `airCollide` handle what it hits. `planeLights` draws nav lights as soft round points, never squares.
+- `SMASHK` lists the street objects a car knocks over with little damage. Cyclists and bicycles go through `bikeHit`.
+- An open door cuts a hole in the body (`doorCut`, `DOPEN`). While a car is in `DOPEN`, its first-person hands and arms must stay hidden.
+- `camSegs` / `camWall` stop the chase camera at landmark walls; covered parts of a landmark use first person (`L.inF`).
+- Gang turf radius is `G.r`.
+- None of this needs `bake_fast.py`.
+
+## Street lamp light and cars on slopes
+
+- The glow on the road is painted by the road shaders. What stands under a lamp is lit by `lampOn` (GLSL), which reads `LAMPF`, a map of the lamp heads round the camera (`t.lampP` per tile, refilled by `lampField`). Give a new material the light with `lampMat(m)`; `detSh` already has it.
+- Vehicles stand on their wheels: `restOn` takes the height under each wheel (`wbase(type)`) and returns height, pitch and bank. Use `roadH` on a street and `wheelY` anywhere (kerbs, decks, ramps). Do not use `hAt` for cars: the drawn road is not the raw ground.
+- Your car has `pitch` and `bank`; any car you do not drive is settled by `carRest` inside `poseCar`. People in cars lean with `leanIn`.
+- None of this needs `bake_fast.py`.
